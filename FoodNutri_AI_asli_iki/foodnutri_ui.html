@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodNutri AI — Deteksi Makanan & Analisis Gizi Cerdas</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gd:#0B2617;--gm:#163E29;--ga:#2E8B57;--gb:#4CAF7D;--gb-light:#6CD49E;
+  --gl:#DCF2E5;--cream:#F4F7F3;--surface:#FFFFFF;
+  --td:#0D2B1A;--tm:#2B543B;--tx:#627F6B;--bd:#DCE8E0;
+  --shadow-sm:0 2px 10px rgba(13,43,26,.05);
+  --shadow-md:0 10px 30px rgba(13,43,26,.09);
+  --shadow-lg:0 24px 60px rgba(13,43,26,.16);
+}
+html{scroll-behavior:smooth;width:100%;overflow-x:hidden}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--cream);
+  color:var(--td);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  margin:0;padding:0;width:100%;overflow-x:hidden;
+}
+
+/* ── NAVBAR ── */
+nav{
+  background:rgba(11,38,23,.96);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(76,175,125,.14);
+  padding:0 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:66px;position:sticky;top:0;z-index:990;
+  width:100%;box-sizing:border-box;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer}
+.logo-icon{
+  width:36px;height:36px;background:linear-gradient(135deg,var(--gb),#389968);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;color:var(--gd);
+  box-shadow:0 4px 12px rgba(76,175,125,.3);
+}
+.logo-text{color:#fff;font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{
+  color:rgba(255,255,255,.68);text-decoration:none;font-size:.875rem;
+  font-weight:600;transition:all .15s;cursor:pointer;padding:.35rem 0;
+  border-bottom:2px solid transparent;
+}
+.nav-links a:hover,.nav-links a.active{color:#fff}
+.nav-links a.active{border-bottom-color:var(--gb)}
+.nav-actions{display:flex;align-items:center;gap:.65rem}
+.nav-ghost{
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.88);
+  border:1px solid rgba(255,255,255,.14);border-radius:9px;
+  padding:.48rem .95rem;font-size:.8rem;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.nav-ghost:hover{background:rgba(255,255,255,.16);color:#fff}
+.nav-cta{
+  background:var(--gb);color:var(--gd);border:none;border-radius:9px;
+  padding:.52rem 1.2rem;font-size:.85rem;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.nav-cta:hover{background:var(--gb-light);transform:translateY(-1px)}
+.nav-mobile-btn{
+  display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+  color:#fff;width:38px;height:38px;border-radius:9px;font-size:1.1rem;
+  cursor:pointer;align-items:center;justify-content:center;
+}
+@media(max-width:900px){
+  .nav-mobile-btn{display:inline-flex!important}
+}
+.mobile-drawer{
+  display:none;position:fixed;top:66px;left:0;right:0;
+  background:var(--gd);border-bottom:1px solid rgba(76,175,125,.2);
+  padding:1rem 1.5rem 1.4rem;z-index:989;flex-direction:column;gap:.6rem;
+  box-shadow:0 14px 30px rgba(0,0,0,.35);
+}
+.mobile-drawer.open{display:flex}
+.mobile-drawer a,.mobile-drawer button{
+  text-align:left;padding:.65rem .85rem;border-radius:10px;
+  color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;
+  background:rgba(255,255,255,.05);border:none;font-family:inherit;cursor:pointer;
+}
+.mobile-drawer a:hover,.mobile-drawer button:hover{background:rgba(76,175,125,.18)}
+
+/* ── HERO ── */
+.hero{
+  background:
+    radial-gradient(circle at 80% 25%,rgba(76,175,125,.16),transparent 48%),
+    radial-gradient(circle at 12% 85%,rgba(46,139,87,.22),transparent 45%),
+    var(--gd);
+  position:relative;overflow:hidden;
+  padding:4.2rem 2.5rem 4.5rem;
+  width:100%;box-sizing:border-box;
+}
+.hero-inner{
+  max-width:1200px;margin:0 auto;
+  display:block;
+}
+.hero-left{max-width:620px}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(76,175,125,.14);border:1px solid rgba(76,175,125,.32);
+  border-radius:999px;padding:6px 14px;font-size:.74rem;font-weight:700;
+  color:var(--gb-light);margin-bottom:1.35rem;width:fit-content;
+}
+.dot-pulse{width:7px;height:7px;background:var(--gb);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.hero h1{
+  font-size:3.25rem;font-weight:800;color:#fff;
+  line-height:1.08;letter-spacing:-.035em;margin-bottom:1.1rem;
+}
+.hero h1 em{color:var(--gb);font-style:normal}
+.hero-sub{
+  color:rgba(255,255,255,.68);font-size:.96rem;line-height:1.75;
+  max-width:460px;margin-bottom:1.9rem;
+}
+.hero-btns{display:flex;gap:.85rem;margin-bottom:2.3rem;flex-wrap:wrap}
+.btn-primary{
+  background:var(--gb);color:var(--gd);border:none;border-radius:12px;
+  padding:.82rem 1.55rem;font-size:.9rem;font-weight:700;cursor:pointer;
+  font-family:inherit;display:inline-flex;align-items:center;gap:8px;transition:all .16s;
+}
+.btn-primary:hover{background:var(--gb-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(76,175,125,.35)}
+.btn-outline{
+  background:rgba(255,255,255,.04);color:#fff;border:1.5px solid rgba(255,255,255,.24);
+  border-radius:12px;padding:.82rem 1.45rem;font-size:.9rem;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .16s;
+}
+.btn-outline:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.1)}
+.hero-stats{display:flex;gap:2.2rem;flex-wrap:wrap}
+.hero-stat{border-left:2px solid rgba(76,175,125,.5);padding-left:.85rem;margin-right:.5rem}
+.hero-stat .num{font-size:1.5rem;font-weight:800;color:#fff;line-height:1.1}
+.hero-stat .lbl{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px}
+
+/* HERO RIGHT — Scanner Preview Card */
+.hero-right{display:none}
+.hero-scanner-card{
+  width:100%;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(76,175,125,.25);
+  border-radius:20px;padding:1.1rem 1.4rem;
+  backdrop-filter:blur(12px);
+  box-shadow:0 20px 50px rgba(0,0,0,.3);
+  position:relative;
+}
+.hsc-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.7rem;font-size:.74rem;color:rgba(255,255,255,.72);font-weight:600;
+}
+.hsc-badge{
+  background:rgba(76,175,125,.2);color:var(--gb-light);
+  padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:700;
+}
+.hero-illustration{
+  position:relative;width:100%;height:220px;border-radius:14px;
+  background:radial-gradient(circle at center,#1d4b31 0%,#0d2618 100%);
+  overflow:hidden;border:1px solid rgba(76,175,125,.18);
+  cursor:pointer;
+}
+.plate{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:170px;height:170px;
+  background:radial-gradient(circle at 38% 35%,#2d6340,#173724);
+  border-radius:50%;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 2px 8px rgba(255,255,255,.08);
+  border:3px solid rgba(76,175,125,.2);
+}
+.plate-shine{position:absolute;top:16%;left:20%;width:42%;height:24%;background:rgba(255,255,255,.06);border-radius:50%;transform:rotate(-25deg)}
+.food-nasi{position:absolute;top:50%;left:50%;transform:translate(-56%,-55%);width:96px;height:58px;background:radial-gradient(ellipse,#f8ebd2,#e5cd94);border-radius:50% 50% 45% 45%;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.food-lauk{position:absolute;top:50%;left:50%;transform:translate(8%,-45%);width:66px;height:50px;background:radial-gradient(ellipse,#cb4335,#8e241b);border-radius:42% 58% 50% 50%;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.food-sayur{position:absolute;top:50%;left:50%;transform:translate(-40%,12%);width:60px;height:34px;background:radial-gradient(ellipse,#2ecc71,#1d8348);border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.food-buah{position:absolute;top:50%;left:50%;transform:translate(16%,8%);width:38px;height:38px;background:radial-gradient(circle at 35% 30%,#f5b041,#d35400);border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.scanner-ring{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:248px;height:248px;border-radius:50%;
+  border:1.5px dashed rgba(76,175,125,.3);animation:spin 20s linear infinite;
+}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero-scan-beam{
+  position:absolute;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gb),transparent);
+  box-shadow:0 0 14px var(--gb);animation:scanmove 2.8s ease-in-out infinite;
+}
+.float-card{
+  position:absolute;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-radius:13px;padding:8px 12px;display:flex;align-items:center;gap:9px;
+  box-shadow:0 10px 28px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.5);
+}
+.fc1{top:14px;right:14px;animation:float1 4s ease-in-out infinite}
+.fc2{bottom:14px;left:14px;animation:float2 4.6s ease-in-out infinite}
+.fc3{top:14px;left:14px;animation:float1 3.6s ease-in-out infinite reverse}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.fc-icon{width:32px;height:32px;border-radius:9px;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.fc-v{font-size:.82rem;font-weight:800;color:var(--td);line-height:1.1}
+.fc-l{font-size:.62rem;color:var(--tx)}
+.hsc-bottom{
+  margin-top:.9rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;
+}
+.hero-preview-strip{
+  max-width:1200px;margin:0 auto;padding:1.5rem 0 0;
+}
+.hsc-mini{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+  border-radius:11px;padding:.55rem .7rem;text-align:center;
+}
+.hsc-mini strong{display:block;color:#fff;font-size:.82rem;font-weight:700}
+.hsc-mini span{font-size:.66rem;color:rgba(255,255,255,.52)}
+
+/* ── TRUST BAR ── */
+.trust-bar{background:var(--gm);padding:1.15rem 2.5rem;border-top:1px solid rgba(255,255,255,.06);width:100%;box-sizing:border-box}
+.trust-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.trust-item{display:flex;align-items:center;gap:11px}
+.trust-icon-box{
+  width:40px;height:40px;border-radius:11px;background:rgba(76,175,125,.16);
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.trust-item strong{font-size:.82rem;font-weight:700;color:#fff;display:block}
+.trust-item span{font-size:.7rem;color:rgba(255,255,255,.55)}
+
+/* ── MAIN WRAPPER ── */
+.main-wrap{max-width:1200px;margin:0 auto;padding:3rem 2.5rem}
+.workspace-card{
+  background:var(--surface);border:1px solid var(--bd);
+  border-radius:22px;padding:1.75rem;box-shadow:var(--shadow-sm);
+  margin-bottom:2rem;
+}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.sec-title{font-size:1.12rem;font-weight:800;color:var(--td);letter-spacing:-.015em}
+.sec-actions{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.sec-link{
+  font-size:.8rem;color:var(--ga);font-weight:700;cursor:pointer;
+  background:var(--gl);border:1px solid rgba(46,139,87,.18);border-radius:9px;
+  font-family:inherit;padding:.42rem .85rem;transition:all .15s;
+}
+.sec-link:hover{background:#cbead8;color:var(--gd)}
+
+/* ── TABS & SAMPLES ── */
+.input-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;flex-wrap:wrap;margin-bottom:1.15rem;
+}
+.input-tabs{display:inline-flex;background:var(--cream);border:1px solid var(--bd);border-radius:12px;padding:4px;gap:4px}
+.input-tab{
+  padding:.52rem 1.2rem;border-radius:9px;border:none;background:transparent;
+  font-family:inherit;font-size:.84rem;font-weight:700;color:var(--tx);
+  cursor:pointer;transition:all .15s;
+}
+.input-tab.active{background:#fff;color:var(--td);box-shadow:0 2px 8px rgba(13,43,26,.08)}
+.sample-bar{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.sample-lbl{font-size:.74rem;font-weight:700;color:var(--tx);margin-right:.2rem}
+.sample-chip{
+  background:var(--cream);border:1px solid var(--bd);color:var(--tm);
+  border-radius:999px;padding:.36rem .8rem;font-size:.74rem;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.sample-chip:hover,.sample-chip.active{background:var(--gl);border-color:var(--ga);color:var(--gd)}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{
+  border:2px dashed #C7DDD0;border-radius:16px;background:#FAFDFB;
+  padding:2.3rem 1.5rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;
+}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--ga);background:#F2FAF5}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{
+  width:58px;height:58px;background:var(--gl);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;
+  font-size:25px;transition:transform .2s;
+}
+.upload-zone:hover .upload-icon{transform:scale(1.07)}
+.upload-title{font-size:.96rem;font-weight:700;color:var(--td);margin-bottom:.25rem}
+.upload-sub{font-size:.8rem;color:var(--tx)}
+.upload-formats{display:flex;gap:6px;justify-content:center;margin-top:.85rem}
+.fmt-badge{background:var(--gl);color:var(--tm);font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:6px}
+.upload-preview{display:none;position:relative;z-index:2}
+.upload-preview img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;border:1px solid var(--bd);background:#fff}
+.preview-caption{font-size:.76rem;color:var(--tm);font-weight:600;margin-top:.55rem}
+.preview-clear{
+  position:absolute;top:10px;right:10px;background:rgba(13,43,26,.78);
+  color:#fff;border:none;border-radius:50%;width:30px;height:30px;
+  cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  z-index:3;transition:background .15s;
+}
+.preview-clear:hover{background:#c0392b}
+
+/* ── CAMERA ── */
+.cam-wrap{background:#fff;border-radius:16px;border:1.5px solid var(--ga);overflow:hidden}
+.cam-header{background:var(--gd);padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between}
+.cam-header-l{display:flex;align-items:center;gap:8px}
+.cam-header span{font-size:.82rem;font-weight:600;color:#fff}
+.cam-dot{width:8px;height:8px;border-radius:50%;background:var(--gb);animation:pulse 2s infinite}
+.cam-body{padding:1.2rem}
+.cam-feed-wrap{
+  position:relative;border-radius:12px;overflow:hidden;background:#0a1a0f;
+  min-height:220px;display:flex;align-items:center;justify-content:center;
+}
+video{width:100%;border-radius:12px;display:block;max-height:310px;object-fit:cover}
+.cam-placeholder{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:2.8rem 1rem;color:rgba(255,255,255,.55);text-align:center}
+.cam-placeholder p{font-size:.82rem}
+.scan-corner{position:absolute;width:24px;height:24px;border:2.5px solid var(--gb);pointer-events:none}
+.sc-tl{top:10px;left:10px;border-right:none;border-bottom:none}
+.sc-tr{top:10px;right:10px;border-left:none;border-bottom:none}
+.sc-bl{bottom:10px;left:10px;border-right:none;border-top:none}
+.sc-br{bottom:10px;right:10px;border-left:none;border-top:none}
+.scan-line{
+  position:absolute;width:85%;height:2px;background:var(--gb);opacity:.85;
+  left:50%;transform:translateX(-50%);box-shadow:0 0 12px var(--gb);
+  animation:scanmove 2.5s ease-in-out infinite;display:none;
+}
+.scan-line.active{display:block}
+@keyframes scanmove{0%,100%{top:18%}50%{top:82%}}
+.cam-actions{display:flex;gap:.65rem;margin-top:1rem;flex-wrap:wrap}
+.cam-btn{
+  padding:.62rem 1.15rem;border-radius:10px;border:none;font-family:inherit;
+  font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.cb-start{background:var(--gb);color:var(--gd)}
+.cb-snap{background:var(--gd);color:#fff}
+.cb-snap:disabled{opacity:.4;cursor:not-allowed}
+.cb-stop{background:#FFE5E5;color:#9B1C1C}
+.cb-retake{background:var(--cream);color:var(--td);border:1px solid var(--bd)}
+.cam-btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+canvas#snapCanvas{display:none}
+.snap-preview{display:none;margin-top:1rem;position:relative}
+.snap-preview p{font-size:.75rem;color:var(--tm);margin-bottom:.4rem;font-weight:700}
+.snap-preview img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid var(--bd)}
+
+/* ── SETTINGS ── */
+.settings-card{
+  background:var(--cream);border:1px solid var(--bd);
+  border-radius:14px;overflow:hidden;margin:1.15rem 0;
+}
+.settings-header{
+  padding:.85rem 1.15rem;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;font-size:.86rem;font-weight:700;color:var(--td);user-select:none;
+  gap:1rem;flex-wrap:wrap;
+}
+.settings-header:hover{background:#edf4ef}
+.settings-summary{display:flex;align-items:center;gap:.5rem;margin-left:auto}
+.set-pill{
+  background:#fff;border:1px solid var(--bd);color:var(--tm);
+  border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:700;
+}
+.settings-arrow{color:var(--tx);transition:transform .22s;flex-shrink:0}
+.settings-body{
+  padding:1rem 1.15rem 1.2rem;border-top:1px solid var(--bd);
+  background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;
+}
+.sg label{
+  font-size:.7rem;font-weight:700;color:var(--tx);display:block;
+  margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;
+}
+.slider-wrap{display:flex;align-items:center;gap:10px}
+.slider-wrap input[type=range]{flex:1;accent-color:var(--ga);cursor:pointer;height:5px}
+.slider-val{font-size:.86rem;font-weight:800;color:var(--ga);min-width:40px;text-align:right}
+.portion-btns{display:flex;gap:6px}
+.portion-btn{
+  flex:1;padding:.5rem;border:1.5px solid var(--bd);border-radius:9px;background:#fff;
+  font-family:inherit;font-size:.78rem;font-weight:700;color:var(--tx);
+  cursor:pointer;transition:all .15s;text-align:center;
+}
+.portion-btn.active{border-color:var(--ga);background:var(--gl);color:var(--gd)}
+.portion-btn:hover:not(.active){border-color:var(--ga);color:var(--tm)}
+
+/* ── ANALYZE BTN ── */
+.analyze-btn{
+  width:100%;padding:.95rem 1.5rem;
+  background:linear-gradient(135deg,var(--gd),var(--gm));
+  color:#fff;border:none;border-radius:13px;font-family:inherit;font-size:.96rem;
+  font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:8px;transition:all .18s;box-shadow:0 8px 22px rgba(13,43,26,.18);
+}
+.analyze-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px rgba(13,43,26,.24)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── RESULTS ── */
+#resultsSection{margin-top:2rem}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem}
+.result-img-card{background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.ric-label{
+  padding:.75rem 1rem;font-size:.78rem;font-weight:700;color:var(--tm);
+  border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;
+}
+.img-slot{
+  height:250px;background:linear-gradient(135deg,#E8F5EE,#CBE7D6);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+.img-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.bbox-overlay{position:absolute;inset:0;pointer-events:none}
+.dyn-box{
+  position:absolute;border:2.5px solid var(--gb);border-radius:8px;
+  box-shadow:0 0 0 1px rgba(13,43,26,.35);
+}
+.dyn-tag{
+  position:absolute;top:-22px;left:-2px;background:var(--gb);color:var(--gd);
+  font-size:.66rem;font-weight:800;padding:2px 8px;border-radius:5px;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.conf-bar{
+  position:absolute;bottom:10px;right:10px;background:rgba(13,43,26,.88);
+  border-radius:8px;padding:4px 10px;font-size:.7rem;font-weight:700;color:var(--gb-light);
+}
+
+/* ── METRICS ── */
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;margin-bottom:1.5rem}
+.metric-card{
+  background:#fff;border:1px solid var(--bd);border-radius:15px;padding:1.1rem 1.15rem;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .15s;
+}
+.metric-card:hover{transform:translateY(-2px)}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--gb)}
+.metric-label{font-size:.68rem;font-weight:700;color:var(--tx);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.metric-value{font-size:1.85rem;font-weight:800;color:var(--td);line-height:1}
+.metric-unit{font-size:.72rem;color:var(--tx);margin-top:3px}
+.metric-akg{margin-top:.55rem;height:4px;background:var(--cream);border-radius:4px;overflow:hidden}
+.metric-akg-fill{height:100%;background:var(--ga);border-radius:4px;transition:width .4s ease}
+.metric-akg-txt{font-size:.66rem;color:var(--tx);margin-top:.25rem;font-weight:600}
+
+/* ── TABLE ── */
+.table-card{background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)}
+.table-scroll{overflow-x:auto}
+.table-card table{width:100%;border-collapse:collapse;min-width:740px}
+.table-card thead th{
+  background:#F6FAF7;padding:.72rem .9rem;font-size:.68rem;font-weight:800;
+  color:var(--tx);text-align:left;border-bottom:1px solid var(--bd);
+  text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;
+}
+.table-card tbody td{padding:.72rem .9rem;font-size:.82rem;border-bottom:1px solid var(--bd);vertical-align:middle}
+.table-card tbody tr:last-child td{border-bottom:none}
+.table-card tbody tr:hover td{background:#FAFDFB}
+.food-cell{font-weight:700;color:var(--td)}
+.food-sub{font-size:.7rem;color:var(--tx);display:block;font-weight:500}
+.sb{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:.69rem;font-weight:700;white-space:nowrap}
+.sm{background:#D6EDDF;color:#1B5E20}
+.ss{background:#FFF3CD;color:#7D5A00}
+.sx{background:#FFE5E5;color:#9B1C1C}
+.qty-ctrl{display:inline-flex;align-items:center;gap:5px;background:var(--cream);border:1px solid var(--bd);border-radius:8px;padding:2px 5px}
+.qty-btn{
+  width:21px;height:21px;border:none;border-radius:6px;background:#fff;
+  color:var(--td);font-weight:800;cursor:pointer;font-size:.78rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.qty-btn:hover{background:var(--gl)}
+.qty-txt{font-size:.76rem;font-weight:700;min-width:44px;text-align:center}
+.row-del-btn{
+  background:#FFF0F0;color:#B42318;border:1px solid #FAD3D3;
+  border-radius:8px;padding:4px 8px;font-size:.74rem;font-weight:700;cursor:pointer;
+}
+.row-del-btn:hover{background:#FFE1E1}
+.empty-row{text-align:center;color:var(--tx);padding:2rem !important;font-size:.85rem}
+
+/* ── BOTTOM GRID ── */
+.bottom-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:1.25rem;margin-bottom:1.5rem}
+.chart-card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:1.35rem;box-shadow:var(--shadow-sm)}
+.card-title{font-size:.86rem;font-weight:800;color:var(--td);margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+.donut-wrap{display:flex;align-items:center;gap:1.25rem}
+.legend-list{flex:1}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:.78rem;margin-bottom:8px;color:var(--tm)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-pct{font-weight:800;color:var(--td);margin-left:auto;padding-left:10px}
+.mini-bars{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--bd)}
+.mini-bar-row{margin-bottom:9px}
+.mini-bar-top{display:flex;justify-content:space-between;font-size:.72rem;color:var(--tm);margin-bottom:4px;font-weight:600}
+.mini-bar-track{height:7px;background:var(--cream);border-radius:5px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:5px;transition:width .55s ease}
+
+.llm-card{
+  background:linear-gradient(155deg,var(--gd),#113722);
+  border-radius:16px;padding:1.55rem;color:#fff;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-md);
+}
+.llm-eyebrow{font-size:.69rem;font-weight:800;color:var(--gb-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem}
+.llm-card h3{font-size:1.02rem;font-weight:800;color:#fff;margin-bottom:1rem}
+.llm-sec{margin-bottom:.85rem;position:relative;z-index:1}
+.llm-sec-title{font-size:.68rem;font-weight:800;color:var(--gb-light);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.24rem}
+.llm-sec-body{font-size:.81rem;color:rgba(255,255,255,.78);line-height:1.65}
+.llm-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.15rem;position:relative;z-index:1}
+.llm-btn{
+  padding:.58rem 1.05rem;background:var(--gb);color:var(--gd);border:none;border-radius:9px;
+  font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.llm-btn:hover{background:var(--gb-light);transform:translateY(-1px)}
+.llm-btn-ghost{
+  padding:.58rem 1rem;background:rgba(255,255,255,.1);color:#fff;
+  border:1px solid rgba(255,255,255,.2);border-radius:9px;font-family:inherit;
+  font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.llm-btn-ghost:hover{background:rgba(255,255,255,.18)}
+
+/* ── HISTORY ── */
+.history-card{
+  background:#fff;border:1px solid var(--bd);border-radius:18px;
+  padding:1.35rem 1.5rem;margin-bottom:2rem;box-shadow:var(--shadow-sm);
+}
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.85rem}
+.history-item{
+  background:var(--cream);border:1px solid var(--bd);border-radius:13px;
+  padding:.9rem 1rem;display:flex;flex-direction:column;gap:.45rem;
+}
+.history-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.history-title{font-size:.84rem;font-weight:700;color:var(--td)}
+.history-time{font-size:.68rem;color:var(--tx)}
+.history-macros{font-size:.75rem;color:var(--tm);font-weight:600}
+.history-btns{display:flex;gap:.45rem;margin-top:.25rem}
+.h-btn{
+  flex:1;padding:.38rem .6rem;border-radius:8px;border:1px solid var(--bd);
+  background:#fff;font-family:inherit;font-size:.72rem;font-weight:700;
+  color:var(--td);cursor:pointer;
+}
+.h-btn:hover{background:var(--gl);border-color:var(--ga)}
+.h-btn.del{flex:0;color:#B42318;border-color:#FAD3D3;background:#FFF5F5}
+
+/* ── CARA KERJA ── */
+#cara-kerja{background:var(--gd);padding:4.5rem 2.5rem;width:100%;box-sizing:border-box}
+/* cara-kerja max-width handled inline */
+.section-eyebrow{font-size:.72rem;font-weight:800;color:var(--gb);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.5rem}
+.section-heading{font-size:2rem;font-weight:800;color:#fff;line-height:1.15;margin-bottom:.6rem}
+.section-heading em{color:var(--gb);font-style:normal}
+.section-sub{font-size:.88rem;color:rgba(255,255,255,.58);line-height:1.7;max-width:500px;margin-bottom:2.2rem}
+.hiw-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.hiw-step{
+  background:rgba(255,255,255,.04);border:1px solid rgba(76,175,125,.18);
+  border-radius:18px;overflow:hidden;transition:all .2s;cursor:pointer;
+}
+.hiw-step:hover{border-color:rgba(76,175,125,.45);transform:translateY(-4px)}
+.hiw-img{height:145px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#18412b,#0b2617)}
+.step-num{
+  position:absolute;top:12px;left:12px;background:var(--gb);color:var(--gd);
+  width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:.76rem;font-weight:800;
+}
+.hiw-body{padding:1.2rem}
+.hiw-title{font-size:.94rem;font-weight:700;color:#fff;margin-bottom:.35rem}
+.hiw-desc{font-size:.78rem;color:rgba(255,255,255,.58);line-height:1.65}
+
+/* ── ABOUT BANNER ── */
+.about-banner{
+  border-radius:20px;overflow:hidden;margin-bottom:1rem;
+  display:grid;grid-template-columns:1.15fr .85fr;min-height:255px;
+  box-shadow:var(--shadow-md);
+}
+@media(max-width:700px){
+  .about-banner{grid-template-columns:1fr}
+  .about-right{min-height:200px}
+  .results-grid,.metrics-row,.bottom-grid{grid-template-columns:1fr}
+  .hero h1{font-size:2rem!important}
+}
+.about-left{background:var(--gd);padding:2.4rem;display:flex;flex-direction:column;justify-content:center}
+.about-left h2{font-size:1.7rem;font-weight:800;color:#fff;line-height:1.15;margin-bottom:.7rem}
+.about-left h2 em{color:var(--gb);font-style:normal}
+.about-left p{font-size:.84rem;color:rgba(255,255,255,.6);line-height:1.68;max-width:380px;margin-bottom:1.4rem}
+.about-stats{display:flex;gap:2rem;flex-wrap:wrap}
+.astat-num{font-size:1.12rem;font-weight:800;color:#fff}
+.astat-lbl{font-size:.69rem;color:rgba(255,255,255,.45)}
+.about-right{
+  background:linear-gradient(135deg,#1a4530,#0d2b1a);
+  display:flex;align-items:center;justify-content:center;position:relative;padding:2rem;
+}
+.phone-mockup{
+  width:136px;height:240px;background:#0a1a0f;border-radius:26px;
+  border:2px solid rgba(76,175,125,.28);display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:0 20px 55px rgba(0,0,0,.45);
+}
+.phone-screen{flex:1;background:var(--gm);display:flex;align-items:center;justify-content:center;position:relative;font-size:3.2rem}
+.phone-scan-line{position:absolute;width:75%;height:2px;background:var(--gb);left:50%;transform:translateX(-50%);box-shadow:0 0 10px var(--gb);animation:scanmove 2.5s ease-in-out infinite}
+.phone-corner{position:absolute;width:16px;height:16px;border:2px solid var(--gb)}
+.pc-tl{top:12px;left:12px;border-right:none;border-bottom:none}
+.pc-tr{top:12px;right:12px;border-left:none;border-bottom:none}
+.pc-bl{bottom:12px;left:12px;border-right:none;border-top:none}
+.pc-br{bottom:12px;right:12px;border-left:none;border-top:none}
+.phone-bar{height:40px;background:#071209;display:flex;align-items:center;justify-content:center;font-size:.62rem;color:rgba(255,255,255,.45);font-weight:600}
+
+/* ── MODALS ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(11,38,23,.58);backdrop-filter:blur(5px);
+  z-index:999;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;padding:1rem;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:#fff;border-radius:20px;padding:1.65rem;width:min(500px,95vw);
+  max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  transform:translateY(14px) scale(.97);transition:all .2s;
+}
+.modal.wide{width:min(760px,96vw)}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-title{font-size:1.02rem;font-weight:800;color:var(--td);margin-bottom:1.15rem;display:flex;justify-content:space-between;align-items:center}
+.modal-close{
+  background:var(--cream);border:none;width:30px;height:30px;border-radius:50%;
+  cursor:pointer;font-size:14px;color:var(--tx);display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:#FFE5E5;color:#9B1C1C}
+.mf{margin-bottom:.95rem}
+.mf label{font-size:.7rem;font-weight:800;color:var(--tx);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.38rem}
+.mf select,.mf input{
+  width:100%;padding:.62rem .88rem;border:1.5px solid var(--bd);border-radius:10px;
+  font-family:inherit;font-size:.87rem;color:var(--td);outline:none;background:#fff;
+}
+.mf select:focus,.mf input:focus{border-color:var(--ga)}
+.modal-preview{
+  background:var(--cream);border:1px solid var(--bd);border-radius:12px;
+  padding:.8rem 1rem;margin-bottom:1rem;font-size:.79rem;color:var(--tm);
+}
+.modal-add-btn{
+  width:100%;padding:.76rem;background:var(--gd);color:#fff;border:none;border-radius:11px;
+  font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .15s;
+}
+.modal-add-btn:hover{background:var(--gm)}
+.cat-pills{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.85rem}
+.cat-pill{
+  padding:.34rem .75rem;border-radius:999px;border:1px solid var(--bd);background:#fff;
+  font-family:inherit;font-size:.74rem;font-weight:700;color:var(--tx);cursor:pointer;
+}
+.cat-pill.active{background:var(--gl);border-color:var(--ga);color:var(--gd)}
+.ds-list{max-height:360px;overflow-y:auto;border:1px solid var(--bd);border-radius:12px}
+.ds-row{
+  display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+  padding:.65rem .9rem;border-bottom:1px solid var(--bd);font-size:.8rem;
+}
+.ds-row:last-child{border-bottom:none}
+.ds-row strong{color:var(--td);display:block}
+.ds-row span{color:var(--tx);font-size:.72rem}
+.ds-add{
+  background:var(--gl);color:var(--gd);border:none;border-radius:8px;
+  padding:.36rem .72rem;font-family:inherit;font-size:.74rem;font-weight:700;cursor:pointer;flex-shrink:0;
+}
+.ds-add:hover{background:#bde6ce}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;background:var(--gd);color:#fff;
+  padding:.78rem 1.25rem;border-radius:12px;font-size:.82rem;font-weight:600;
+  display:flex;align-items:center;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.25);
+  z-index:9999;transform:translateY(70px);opacity:0;transition:all .28s;border-left:4px solid var(--gb);
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── FOOTER ── */
+footer{background:var(--gd);padding:2.6rem 2.5rem 1.6rem;width:100%;box-sizing:border-box}
+.footer-inner{
+  max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;
+  padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.footer-brand p{font-size:.76rem;color:rgba(255,255,255,.45);margin-top:.6rem;line-height:1.65;max-width:240px}
+.footer-col h4{font-size:.7rem;font-weight:800;color:rgba(255,255,255,.78);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.07em}
+.footer-col a{display:block;font-size:.77rem;color:rgba(255,255,255,.48);text-decoration:none;margin-bottom:.42rem;cursor:pointer;transition:color .15s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{max-width:1200px;margin:1rem auto 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.footer-bottom p{font-size:.72rem;color:rgba(255,255,255,.32)}
+
+/* ── UTILS ── */
+.tab-content{display:none}.tab-content.show{display:block}
+.hidden{display:none!important}
+@keyframes spin2{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+/* ── ANIMATIONS ── */
+/* Fade-in up */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes borderPulse{0%,100%{border-color:rgba(76,175,125,.25)}50%{border-color:rgba(76,175,125,.6)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,125,0)}50%{box-shadow:0 0 20px 4px rgba(76,175,125,.25)}}
+
+/* Hero text animations */
+.hero-eyebrow{animation:fadeUp .6s ease both;animation-delay:.1s}
+.hero h1{animation:fadeUp .7s ease both;animation-delay:.2s}
+.hero-sub{animation:fadeUp .7s ease both;animation-delay:.35s}
+.hero-btns{animation:fadeUp .7s ease both;animation-delay:.45s}
+.hero-stats{animation:fadeUp .6s ease both;animation-delay:.55s}
+
+/* Scanner card animation */
+.hero-scanner-card{animation:slideInRight .8s ease both;animation-delay:.3s}
+
+/* Trust bar items */
+.trust-item:nth-child(1){animation:fadeUp .5s ease both;animation-delay:.1s}
+.trust-item:nth-child(2){animation:fadeUp .5s ease both;animation-delay:.2s}
+.trust-item:nth-child(3){animation:fadeUp .5s ease both;animation-delay:.3s}
+.trust-item:nth-child(4){animation:fadeUp .5s ease both;animation-delay:.4s}
+
+/* HIW steps */
+.hiw-step:nth-child(1){animation:fadeUp .6s ease both;animation-delay:.15s}
+.hiw-step:nth-child(2){animation:fadeUp .6s ease both;animation-delay:.3s}
+.hiw-step:nth-child(3){animation:fadeUp .6s ease both;animation-delay:.45s}
+
+/* Metric cards */
+.metric-card{animation:scaleIn .4s ease both}
+.metric-card:nth-child(1){animation-delay:.05s}
+.metric-card:nth-child(2){animation-delay:.12s}
+.metric-card:nth-child(3){animation-delay:.19s}
+.metric-card:nth-child(4){animation-delay:.26s}
+
+/* Hover lift for cards */
+.hiw-step{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.hiw-step:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.workspace-card{transition:box-shadow .2s ease}
+.trust-item{transition:transform .15s ease}
+.trust-item:hover{transform:translateY(-2px)}
+
+/* Analyze button pulse when ready */
+.analyze-btn:not(:disabled){animation:glowPulse 2.5s ease-in-out infinite}
+.analyze-btn:hover:not(:disabled){animation:none;transform:translateY(-2px);box-shadow:0 14px 32px rgba(13,43,26,.28)}
+
+/* Nav link underline animation */
+.nav-links a{position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--gb);transition:width .22s ease}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-links a.active{border-bottom:none}
+
+/* Floating badge continuous animation */
+.fc1{animation:float1 4s ease-in-out infinite!important}
+.fc2{animation:float2 4.6s ease-in-out infinite!important}
+.fc3{animation:float1 3.6s ease-in-out infinite reverse!important}
+
+/* Scanner card border pulse */
+.hero-scanner-card{animation:slideInRight .8s ease both,borderPulse 3s ease-in-out infinite;animation-delay:.3s,.3s}
+
+/* Button shimmer on hover */
+.btn-primary{background-size:200% auto;transition:all .2s ease}
+.btn-primary:hover{background-image:linear-gradient(135deg,var(--gb),#6CD49E,var(--gb));background-size:200% auto;animation:gradientShift 1s linear infinite}
+
+/* Table row hover */
+.table-card tbody tr{transition:background .12s ease}
+
+/* Scroll-triggered reveal via IntersectionObserver */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* Loading shimmer for results */
+.loading-shimmer{
+  background:linear-gradient(90deg,var(--cream) 25%,#e8f0eb 50%,var(--cream) 75%);
+  background-size:800px 100%;
+  animation:shimmer 1.4s infinite linear;
+}
+
+/* Donut chart entrance */
+#donutSvg circle{transition:stroke-dasharray .6s ease,stroke-dashoffset .6s ease}
+
+/* Mini bars entrance */
+.mini-bar-fill{transition:width .7s cubic-bezier(.4,0,.2,1)!important}
+
+/* Toast slide */
+.toast{transition:all .32s cubic-bezier(.4,0,.2,1)!important}
+
+/* AKG bar */
+.metric-akg-fill{transition:width .6s cubic-bezier(.4,0,.2,1)!important}
+
+/* Smooth history item */
+.history-item{transition:transform .15s ease,box-shadow .15s ease}
+.history-item:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(13,43,26,.1)}
+
+/* Sample chip bounce */
+.sample-chip{transition:all .15s ease}
+.sample-chip:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(13,43,26,.12)}
+.sample-chip.active{transform:translateY(-1px)}
+
+/* Section title entrance */
+.sec-title{position:relative;display:inline-block}
+
+/* Logo spin on hover */
+.logo-icon{transition:transform .3s ease}
+.nav-logo:hover .logo-icon{transform:rotate(8deg) scale(1.08)}
+
+
+@media(max-width:900px){
+  nav{padding:0 1.25rem}
+  .nav-links,.nav-ghost{display:none}
+  .nav-mobile-btn{display:inline-flex}
+  .hero{padding:2.8rem 1.25rem 3rem}
+  .hero-inner,.hiw-steps,.results-grid,.metrics-row,.bottom-grid,.about-banner,.trust-inner,.footer-inner,.settings-body{grid-template-columns:1fr}
+  .hero h1{font-size:2.3rem}
+  .main-wrap,#cara-kerja,.trust-bar,footer{padding-left:1.25rem;padding-right:1.25rem}
+  .workspace-card{padding:1.2rem}
+}
+
+/* ── Warm botanical restaurant-inspired theme ── */
+:root{--gd:#123b25;--gm:#1d5634;--ga:#287b49;--gb:#4d9b63;--gb-light:#78ad70;--gl:#e5efdf;--cream:#fbf8f0;--surface:#fffdf8;--td:#17251b;--tm:#38513d;--tx:#71806f;--bd:#e7e4d9}
+body{background:#fbf8f0;color:#17251b}
+nav{background:rgba(251,248,240,.96);border-bottom:1px solid #e9e5d9;box-shadow:0 4px 20px rgba(27,54,32,.04)}
+.logo-icon{background:#174b2d;color:#fff;border-radius:50%}
+.logo-text{color:#174b2d;font-family:Georgia,serif;font-style:italic;font-size:1.25rem}
+.nav-links a{color:#465347}.nav-links a:hover,.nav-links a.active{color:#174b2d}
+.nav-cta,.btn-primary{background:#174b2d;color:#fff;border-radius:999px}
+.nav-cta:hover,.btn-primary:hover{background:#286b40}
+.nav-ghost{color:#174b2d;border-color:#d5dfd0;background:transparent}
+.hero{background:#fbf8f0;padding-top:4rem;padding-bottom:3.6rem}
+.hero h1{color:#17251b;font-family:Georgia,serif;font-weight:700}
+.hero h1 em{color:#286b40}
+.hero-sub{color:#59665a}
+.hero-eyebrow{background:#e9f0e4;border-color:#d8e5d2;color:#286b40}
+.dot-pulse{background:#4d9b63}
+.btn-outline{color:#174b2d;border-color:#9aab95;background:transparent;border-radius:999px}
+.hero-stat{border-left-color:#91ad84}.hero-stat .num{color:#174b2d}.hero-stat .lbl{color:#778373}
+.hero-scanner-card{background:#174b2d;border-color:#d9e5d4;box-shadow:0 20px 50px rgba(21,64,37,.14)}
+.hero-illustration{background:radial-gradient(circle at center,#386d43,#153b26)}
+section:not(.hero){background:transparent}
+.card,.feature-card,.menu-card,.food-card,.result-card,.metric-card,.hiw-card{background:#fffdf8;border-color:#e9e5d9;box-shadow:0 8px 24px rgba(30,55,34,.05)}
+button{font-family:inherit}
+input,select,textarea{border-radius:12px}
+footer{background:#174b2d;color:#fff}
+@media(max-width:900px){.hero{padding:2.5rem 1.25rem}.nav-links{gap:.8rem}}
+
+
+/* ── HERO VISUAL: piring gizi seimbang (menggantikan kartu hijau gelap) ── */
+.hero-inner{display:grid;grid-template-columns:1.02fr .98fr;gap:2.5rem;align-items:center}
+.hero-left{max-width:none}
+.hero-visual.hero-illustration{position:relative;width:100%;max-width:520px;aspect-ratio:1/1;height:auto;margin-left:auto;background:none;border:none;border-radius:0;overflow:visible;cursor:pointer}
+.hv-blob{position:absolute;inset:0;width:100%;height:100%}
+.hv-plate{position:absolute;left:10%;top:9%;width:80%;height:auto;filter:drop-shadow(0 18px 24px rgba(18,59,37,.18));transition:transform .35s ease}
+.hero-visual:hover .hv-plate{transform:rotate(-3deg) scale(1.02)}
+.hv-photo{position:absolute;left:14%;top:12%;width:72%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:8px solid #fff;box-shadow:0 18px 40px rgba(18,59,37,.25)}
+.hv-deco{position:absolute;width:56px;height:56px;filter:drop-shadow(0 8px 8px rgba(18,59,37,.2));animation:hvFloat 5.5s ease-in-out infinite}
+.hv-deco.d1{right:2%;top:7%}
+.hv-deco.d2{left:5%;top:4%;width:46px;height:46px;animation-delay:.8s}
+.hv-deco.d3{left:0;bottom:12%;width:76px;height:34px;animation-delay:1.5s}
+.hv-deco.d4{right:3%;bottom:20%;width:50px;height:50px;animation-delay:2.2s}
+.hv-deco.d5{right:19%;bottom:0;width:38px;height:38px;animation-delay:3s}
+@keyframes hvFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(5deg)}}
+.hv-chip{position:absolute;display:flex;align-items:center;gap:.6rem;background:#fff;border:1px solid #ece7d8;border-radius:16px;padding:.55rem .85rem;box-shadow:0 12px 28px rgba(30,55,34,.12);line-height:1.25}
+.hv-chip i{width:.7rem;height:.7rem;border-radius:50%;background:var(--c);flex:none}
+.hv-chip b{display:block;font-size:.8rem;color:#17251b}
+.hv-chip span{display:block;font-size:.66rem;color:#6a786a}
+.hv-chip .kc{width:34px;height:34px;border-radius:10px;background:#E6F1DD;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none}
+.hv-chip.c1{left:-3%;top:30%}
+.hv-chip.c2{right:-2%;top:22%}
+.hv-chip.c3{right:0;top:56%}
+.hv-chip.c4{left:12%;bottom:3%}
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:1.5rem}
+  .hero-visual.hero-illustration{max-width:420px;margin:0 auto}
+  .hv-chip{padding:.4rem .65rem}.hv-chip b{font-size:.72rem}.hv-chip span{font-size:.6rem}
+  .hv-chip.c1{left:0}.hv-chip.c2{right:0}.hv-chip.c3{right:2%}
+}
+@media(max-width:480px){.hv-chip.c1{top:24%}.hv-chip.c3{top:60%}.hv-deco{transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.hv-deco{animation:none}.hv-plate{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="navTo('hero')">
+    <div class="logo-icon">FN</div>
+    <span class="logo-text">FoodNutri AI</span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a class="active" data-section="hero" onclick="navTo('hero',this)">Beranda</a>
+    <a data-section="analisis" onclick="navTo('analisis',this)">Analisis</a>
+    <a data-section="riwayat" onclick="navTo('riwayat',this)">Riwayat</a>
+    <a data-section="cara-kerja" onclick="navTo('cara-kerja',this)">Cara Kerja</a>
+    <a data-section="tentang" onclick="navTo('tentang',this)">Tentang</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-ghost" onclick="openDatasetModal()">📚 Dataset (67)</button>
+    <button class="nav-cta" onclick="scrollToSection('analisis')">Mulai Analisis →</button>
+    <button class="nav-mobile-btn" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-drawer" id="mobileDrawer">
+  <a onclick="navTo('hero');toggleMobileNav(false)">🏠 Beranda</a>
+  <a onclick="navTo('analisis');toggleMobileNav(false)">🔍 Analisis Makanan</a>
+  <a onclick="navTo('riwayat');toggleMobileNav(false)">🕘 Riwayat Analisis</a>
+  <a onclick="navTo('cara-kerja');toggleMobileNav(false)">⚙️ Cara Kerja</a>
+  <a onclick="navTo('tentang');toggleMobileNav(false)">ℹ️ Tentang</a>
+  <button onclick="openDatasetModal();toggleMobileNav(false)">📚 Jelajahi Dataset (67 Makanan)</button>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><div class="dot-pulse"></div> YOLOv8 + Dataset Gizi Lokal + Gemini AI</div>
+      <h1>Ketahui Gizi<br><em>Makananmu</em><br>Seketika.</h1>
+      <p class="hero-sub">Unggah atau foto makananmu. YOLOv8 mendeteksi objek secara real-time, lalu dataset lokal dan Gemini AI menganalisis kandungan gizi serta memberi saran personal.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToSection('analisis')">📷 Analisis Sekarang →</button>
+        <button class="btn-outline" onclick="scrollToSection('cara-kerja')">Lihat Cara Kerja</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">5</div><div class="lbl">Kategori YOLO</div></div>
+        <div class="hero-stat"><div class="num">67</div><div class="lbl">Item Dataset Lokal</div></div>
+        <div class="hero-stat"><div class="num">AI</div><div class="lbl">Saran Nutrisi Personal</div></div>
+      </div>
+    </div>
+    <div class="hero-visual hero-illustration" onclick="quickTryFromHero()" title="Klik piring untuk langsung mencoba contoh analisis" role="img" aria-label="Piring gizi seimbang berisi sayur, buah, nasi, dan lauk">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="sTom" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FF8374"/><stop offset="1" stop-color="#C62F22"/></radialGradient>
+<symbol id="s-tomato" viewBox="0 0 40 40"><circle cx="20" cy="23" r="14" fill="url(#sTom)"/><path d="M20 10l-5 4 5-1 5 1z M20 9l-2 -5 M20 9l3 -4" fill="#3B9A44" stroke="#3B9A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="19" r="3" fill="#fff" opacity=".4"/></symbol>
+<symbol id="s-leaf" viewBox="0 0 40 40"><path d="M6 34C4 16 16 5 35 5c1 19-9 31-29 29z" fill="#4FA64B"/><path d="M8 32C16 22 24 14 31 9" stroke="#C8EBB0" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-chili" viewBox="0 0 64 28"><path d="M4 6C20 2 46 8 60 20c-18 4-42 0-56-14z" fill="#D2352B"/><path d="M4 6C2 3 3 1 6 1" stroke="#3B9A44" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 6c14 0 30 4 42 12" stroke="#FF7C6E" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/></symbol>
+<symbol id="s-carrot" viewBox="0 0 40 40"><path d="M6 8c-3-2-3-5 0-6 3 0 4 3 2 5M10 6c2-4 6-4 6 0" stroke="#3B9A44" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 10C20 8 34 22 36 34 24 36 10 24 8 10z" fill="#F08A24"/><path d="M16 16l5 1M20 22l5 1M25 27l4 1" stroke="#C86A12" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+      <svg class="hv-blob" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<linearGradient id="gBlob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4EFDA"/><stop offset="1" stop-color="#C9DFC0"/></linearGradient></defs>
+<path d="M300 14C410 8 506 84 508 200c2 90-34 130-60 186-26 56-96 126-196 116C150 492 38 446 16 340-4 240 44 168 94 112 144 56 214 20 300 14Z" fill="url(#gBlob)"/>
+<path d="M300 40C396 36 482 100 484 204c2 84-30 122-54 174-24 52-88 112-178 104C158 474 60 434 40 340 22 252 64 184 110 134 156 84 224 44 300 40Z" fill="none" stroke="#fff" stroke-width="2" opacity=".7" stroke-dasharray="2 9" stroke-linecap="round"/></svg>
+      <svg class="hv-plate" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi piring gizi seimbang: sayur, buah, nasi, dan lauk">
+<defs>
+<radialGradient id="gPl" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EFE9DA"/></radialGradient>
+<radialGradient id="gRice" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFEF6"/><stop offset="1" stop-color="#E7DAB4"/></radialGradient>
+<linearGradient id="gL1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93D77A"/><stop offset="1" stop-color="#3B9644"/></linearGradient>
+<linearGradient id="gL2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FC25F"/><stop offset="1" stop-color="#2C8439"/></linearGradient>
+<radialGradient id="gBroc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#63BE5F"/><stop offset="1" stop-color="#2E7D32"/></radialGradient>
+<radialGradient id="gChk" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#E9AE5A"/><stop offset="1" stop-color="#92501B"/></radialGradient>
+<radialGradient id="gOra" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFC962"/><stop offset="1" stop-color="#EA7A1D"/></radialGradient>
+<radialGradient id="gTom" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FF7F70"/><stop offset="1" stop-color="#C62F22"/></radialGradient>
+<radialGradient id="gGra" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#A874D1"/><stop offset="1" stop-color="#5A2D86"/></radialGradient>
+<filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<ellipse cx="200" cy="372" rx="150" ry="15" fill="#123B25" opacity=".25" filter="url(#blur)"/>
+<circle cx="200" cy="196" r="186" fill="url(#gPl)" stroke="#E4DECD" stroke-width="2"/>
+<circle cx="200" cy="196" r="152" fill="#FBF9F2" stroke="#EAE4D3" stroke-width="2"/>
+<g stroke="#E4DCC6" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round" fill="none"><path d="M200 66V326"/><path d="M200 196H330"/><path d="M70 252H200"/></g>
+<!-- makanan pokok -->
+<ellipse cx="270" cy="150" rx="56" ry="36" fill="#000" opacity=".08"/>
+<ellipse cx="265" cy="136" rx="56" ry="40" fill="url(#gRice)"/><ellipse cx="258.4" cy="135.2" rx="4.6" ry="1.9" transform="rotate(166 258.4 135.2)" fill="#FFFFFF" opacity=".9"/><ellipse cx="293.4" cy="138.6" rx="4.6" ry="1.9" transform="rotate(93 293.4 138.6)" fill="#FFFFFF" opacity=".9"/><ellipse cx="280.4" cy="120.8" rx="4.6" ry="1.9" transform="rotate(22 280.4 120.8)" fill="#E9DBB4" opacity=".9"/><ellipse cx="248.0" cy="133.7" rx="4.6" ry="1.9" transform="rotate(141 248.0 133.7)" fill="#E9DBB4" opacity=".9"/><ellipse cx="295.4" cy="137.4" rx="4.6" ry="1.9" transform="rotate(57 295.4 137.4)" fill="#FFFFFF" opacity=".9"/><ellipse cx="241.6" cy="120.6" rx="4.6" ry="1.9" transform="rotate(56 241.6 120.6)" fill="#FFFFFF" opacity=".9"/><ellipse cx="252.1" cy="123.3" rx="4.6" ry="1.9" transform="rotate(107 252.1 123.3)" fill="#F4E9C8" opacity=".9"/><ellipse cx="233.2" cy="124.3" rx="4.6" ry="1.9" transform="rotate(143 233.2 124.3)" fill="#F4E9C8" opacity=".9"/><ellipse cx="291.2" cy="142.6" rx="4.6" ry="1.9" transform="rotate(48 291.2 142.6)" fill="#FFFDF2" opacity=".9"/><ellipse cx="295.7" cy="144.6" rx="4.6" ry="1.9" transform="rotate(144 295.7 144.6)" fill="#FFFFFF" opacity=".9"/><ellipse cx="242.8" cy="115.9" rx="4.6" ry="1.9" transform="rotate(136 242.8 115.9)" fill="#E9DBB4" opacity=".9"/><ellipse cx="270.0" cy="110.4" rx="4.6" ry="1.9" transform="rotate(116 270.0 110.4)" fill="#FFFDF2" opacity=".9"/><ellipse cx="252.7" cy="155.8" rx="4.6" ry="1.9" transform="rotate(178 252.7 155.8)" fill="#F4E9C8" opacity=".9"/><ellipse cx="284.5" cy="135.1" rx="4.6" ry="1.9" transform="rotate(126 284.5 135.1)" fill="#FFFDF2" opacity=".9"/><ellipse cx="262.2" cy="113.7" rx="4.6" ry="1.9" transform="rotate(18 262.2 113.7)" fill="#FFFFFF" opacity=".9"/><ellipse cx="249.4" cy="126.0" rx="4.6" ry="1.9" transform="rotate(87 249.4 126.0)" fill="#F4E9C8" opacity=".9"/><ellipse cx="290.0" cy="121.5" rx="4.6" ry="1.9" transform="rotate(171 290.0 121.5)" fill="#FFFFFF" opacity=".9"/><ellipse cx="268.0" cy="108.3" rx="4.6" ry="1.9" transform="rotate(80 268.0 108.3)" fill="#FFFDF2" opacity=".9"/><ellipse cx="253.7" cy="109.2" rx="4.6" ry="1.9" transform="rotate(148 253.7 109.2)" fill="#E9DBB4" opacity=".9"/><ellipse cx="275.1" cy="129.0" rx="4.6" ry="1.9" transform="rotate(69 275.1 129.0)" fill="#E9DBB4" opacity=".9"/><ellipse cx="262.1" cy="120.1" rx="4.6" ry="1.9" transform="rotate(179 262.1 120.1)" fill="#FFFDF2" opacity=".9"/><ellipse cx="237.4" cy="108.1" rx="4.6" ry="1.9" transform="rotate(114 237.4 108.1)" fill="#FFFDF2" opacity=".9"/><ellipse cx="256.1" cy="104.1" rx="4.6" ry="1.9" transform="rotate(88 256.1 104.1)" fill="#FFFFFF" opacity=".9"/><ellipse cx="288.0" cy="122.4" rx="4.6" ry="1.9" transform="rotate(156 288.0 122.4)" fill="#FFFFFF" opacity=".9"/><ellipse cx="246.6" cy="127.7" rx="4.6" ry="1.9" transform="rotate(73 246.6 127.7)" fill="#F4E9C8" opacity=".9"/><ellipse cx="263.1" cy="111.4" rx="4.6" ry="1.9" transform="rotate(127 263.1 111.4)" fill="#FFFFFF" opacity=".9"/><ellipse cx="278.3" cy="143.6" rx="4.6" ry="1.9" transform="rotate(71 278.3 143.6)" fill="#F4E9C8" opacity=".9"/><ellipse cx="282.8" cy="106.4" rx="4.6" ry="1.9" transform="rotate(71 282.8 106.4)" fill="#E9DBB4" opacity=".9"/><ellipse cx="301.5" cy="128.3" rx="4.6" ry="1.9" transform="rotate(97 301.5 128.3)" fill="#F4E9C8" opacity=".9"/><ellipse cx="274.5" cy="135.4" rx="4.6" ry="1.9" transform="rotate(59 274.5 135.4)" fill="#F4E9C8" opacity=".9"/><ellipse cx="306.0" cy="133.2" rx="4.6" ry="1.9" transform="rotate(46 306.0 133.2)" fill="#FFFDF2" opacity=".9"/><ellipse cx="262.1" cy="135.8" rx="4.6" ry="1.9" transform="rotate(136 262.1 135.8)" fill="#FFFDF2" opacity=".9"/><ellipse cx="247.1" cy="118.4" rx="4.6" ry="1.9" transform="rotate(32 247.1 118.4)" fill="#FFFFFF" opacity=".9"/><ellipse cx="224.2" cy="138.8" rx="4.6" ry="1.9" transform="rotate(174 224.2 138.8)" fill="#E9DBB4" opacity=".9"/><ellipse cx="243.9" cy="138.8" rx="4.6" ry="1.9" transform="rotate(123 243.9 138.8)" fill="#E9DBB4" opacity=".9"/><ellipse cx="273.4" cy="127.9" rx="4.6" ry="1.9" transform="rotate(53 273.4 127.9)" fill="#E9DBB4" opacity=".9"/><ellipse cx="277.6" cy="141.6" rx="4.6" ry="1.9" transform="rotate(13 277.6 141.6)" fill="#FFFFFF" opacity=".9"/><ellipse cx="279.8" cy="126.6" rx="4.6" ry="1.9" transform="rotate(25 279.8 126.6)" fill="#FFFDF2" opacity=".9"/><ellipse cx="257.9" cy="121.6" rx="4.6" ry="1.9" transform="rotate(53 257.9 121.6)" fill="#E9DBB4" opacity=".9"/><ellipse cx="277.0" cy="138.1" rx="4.6" ry="1.9" transform="rotate(88 277.0 138.1)" fill="#FFFDF2" opacity=".9"/><ellipse cx="252.6" cy="127.5" rx="4.6" ry="1.9" transform="rotate(124 252.6 127.5)" fill="#E9DBB4" opacity=".9"/><ellipse cx="242.3" cy="129.8" rx="4.6" ry="1.9" transform="rotate(36 242.3 129.8)" fill="#FFFFFF" opacity=".9"/><ellipse cx="264.9" cy="105.6" rx="4.6" ry="1.9" transform="rotate(122 264.9 105.6)" fill="#F4E9C8" opacity=".9"/><ellipse cx="247.3" cy="125.9" rx="4.6" ry="1.9" transform="rotate(135 247.3 125.9)" fill="#FFFDF2" opacity=".9"/><ellipse cx="284.3" cy="146.1" rx="4.6" ry="1.9" transform="rotate(6 284.3 146.1)" fill="#FFFDF2" opacity=".9"/><ellipse cx="306.7" cy="127.6" rx="4.6" ry="1.9" transform="rotate(178 306.7 127.6)" fill="#FFFDF2" opacity=".9"/>
+<!-- lauk -->
+<ellipse cx="262" cy="292" rx="50" ry="22" fill="#000" opacity=".08"/>
+<path d="M214 268C212 242 246 232 272 240C298 248 308 274 292 292C276 310 226 302 214 268Z" fill="url(#gChk)"/><circle cx="222.7" cy="269.4" r="1.5" fill="#F2C27A" opacity=".7"/><circle cx="226.8" cy="267.9" r="1.5" fill="#F2C27A" opacity=".7"/><circle cx="233.6" cy="258.7" r="2.1" fill="#F2C27A" opacity=".7"/><circle cx="269.4" cy="252.4" r="2.0" fill="#F2C27A" opacity=".7"/><circle cx="265.2" cy="285.9" r="2.0" fill="#F2C27A" opacity=".7"/><circle cx="263.6" cy="258.3" r="1.3" fill="#B8691F" opacity=".7"/><circle cx="278.8" cy="268.3" r="2.3" fill="#7A3E10" opacity=".7"/><circle cx="276.0" cy="268.7" r="1.3" fill="#F2C27A" opacity=".7"/><circle cx="240.5" cy="274.1" r="1.7" fill="#B8691F" opacity=".7"/><circle cx="270.2" cy="259.9" r="1.9" fill="#B8691F" opacity=".7"/><circle cx="282.5" cy="281.1" r="2.3" fill="#B8691F" opacity=".7"/><circle cx="258.0" cy="257.7" r="1.2" fill="#B8691F" opacity=".7"/><circle cx="241.9" cy="289.8" r="2.4" fill="#7A3E10" opacity=".7"/><circle cx="227.9" cy="276.5" r="1.1" fill="#F2C27A" opacity=".7"/><circle cx="262.3" cy="277.0" r="1.2" fill="#7A3E10" opacity=".7"/><circle cx="261.4" cy="266.1" r="2.2" fill="#7A3E10" opacity=".7"/><circle cx="248.0" cy="262.4" r="1.8" fill="#F2C27A" opacity=".7"/><circle cx="290.2" cy="274.8" r="2.0" fill="#F2C27A" opacity=".7"/><circle cx="222.3" cy="268.2" r="1.6" fill="#F2C27A" opacity=".7"/><circle cx="263.9" cy="264.8" r="1.4" fill="#7A3E10" opacity=".7"/><circle cx="226.5" cy="271.9" r="1.5" fill="#B8691F" opacity=".7"/><circle cx="250.0" cy="274.8" r="2.3" fill="#7A3E10" opacity=".7"/><circle cx="280.8" cy="261.2" r="2.1" fill="#B8691F" opacity=".7"/><circle cx="226.6" cy="282.8" r="1.7" fill="#B8691F" opacity=".7"/><circle cx="271.7" cy="284.2" r="2.2" fill="#F2C27A" opacity=".7"/><circle cx="233.3" cy="259.3" r="1.2" fill="#F2C27A" opacity=".7"/>
+<path d="M226 252C238 244 256 242 270 246" stroke="#F6D49A" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/>
+<g transform="rotate(35 300 306)"><rect x="288" y="298" width="32" height="10" rx="5" fill="#F3E9D2"/><circle cx="321" cy="303" r="7" fill="#F3E9D2"/><circle cx="321" cy="311" r="6" fill="#EADFC4"/></g>
+<g fill="#4FA64B"><ellipse cx="228" cy="312" rx="9" ry="4" transform="rotate(-30 228 312)"/><ellipse cx="240" cy="318" rx="9" ry="4" transform="rotate(20 240 318)"/></g>
+<!-- sayur -->
+<g transform="rotate(-70 120 128)"><ellipse cx="120" cy="106" rx="22" ry="38" fill="url(#gL1)"/><path d="M120 138 V76" stroke="#E4F5C8" stroke-width="2" opacity=".7"/><path d="M120 114 l-9 -10 M120 114 l9 -10 M120 98 l-8 -9 M120 98 l8 -9" stroke="#E4F5C8" stroke-width="1.4" opacity=".6" fill="none"/></g><g transform="rotate(-20 130 125)"><ellipse cx="130" cy="103" rx="22" ry="38" fill="url(#gL2)"/><path d="M130 135 V73" stroke="#E4F5C8" stroke-width="2" opacity=".7"/><path d="M130 111 l-9 -10 M130 111 l9 -10 M130 95 l-8 -9 M130 95 l8 -9" stroke="#E4F5C8" stroke-width="1.4" opacity=".6" fill="none"/></g><g transform="rotate(35 135 132)"><ellipse cx="135" cy="110" rx="22" ry="38" fill="url(#gL1)"/><path d="M135 142 V80" stroke="#E4F5C8" stroke-width="2" opacity=".7"/><path d="M135 118 l-9 -10 M135 118 l9 -10 M135 102 l-8 -9 M135 102 l8 -9" stroke="#E4F5C8" stroke-width="1.4" opacity=".6" fill="none"/></g><g transform="rotate(-120 112 138)"><ellipse cx="112" cy="116" rx="22" ry="38" fill="url(#gL2)"/><path d="M112 148 V86" stroke="#E4F5C8" stroke-width="2" opacity=".7"/><path d="M112 124 l-9 -10 M112 124 l9 -10 M112 108 l-8 -9 M112 108 l8 -9" stroke="#E4F5C8" stroke-width="1.4" opacity=".6" fill="none"/></g>
+<rect x="104.0" y="222.0" width="8.0" height="16.0" rx="3" fill="#B5D98A"/><circle cx="108.0" cy="206.0" r="10.0" fill="url(#gBroc)"/><circle cx="97.0" cy="214.0" r="10.0" fill="url(#gBroc)"/><circle cx="119.0" cy="214.0" r="10.0" fill="url(#gBroc)"/><circle cx="102.0" cy="222.0" r="10.0" fill="url(#gBroc)"/><circle cx="115.0" cy="222.0" r="10.0" fill="url(#gBroc)"/><circle cx="108.0" cy="215.0" r="10.0" fill="url(#gBroc)"/><rect x="138.6" y="228.8" width="6.8" height="13.6" rx="3" fill="#B5D98A"/><circle cx="142.0" cy="215.2" r="8.5" fill="url(#gBroc)"/><circle cx="132.7" cy="222.0" r="8.5" fill="url(#gBroc)"/><circle cx="151.3" cy="222.0" r="8.5" fill="url(#gBroc)"/><circle cx="136.9" cy="228.8" r="8.5" fill="url(#gBroc)"/><circle cx="147.9" cy="228.8" r="8.5" fill="url(#gBroc)"/><circle cx="142.0" cy="222.8" r="8.5" fill="url(#gBroc)"/><circle cx="168" cy="176" r="17" fill="url(#gTom)"/><circle cx="168" cy="176" r="13" fill="#E8483A" opacity=".85"/><ellipse cx="177.0" cy="176.0" rx="4" ry="2.6" transform="rotate(0 177.0 176.0)" fill="#FFB8A8"/><ellipse cx="172.5" cy="183.8" rx="4" ry="2.6" transform="rotate(60 172.5 183.8)" fill="#FFB8A8"/><ellipse cx="163.5" cy="183.8" rx="4" ry="2.6" transform="rotate(120 163.5 183.8)" fill="#FFB8A8"/><ellipse cx="159.0" cy="176.0" rx="4" ry="2.6" transform="rotate(180 159.0 176.0)" fill="#FFB8A8"/><ellipse cx="163.5" cy="168.2" rx="4" ry="2.6" transform="rotate(240 163.5 168.2)" fill="#FFB8A8"/><ellipse cx="172.5" cy="168.2" rx="4" ry="2.6" transform="rotate(300 172.5 168.2)" fill="#FFB8A8"/>
+<!-- buah -->
+<circle cx="104" cy="294" r="26" fill="#F7A23B"/><circle cx="104" cy="294" r="22" fill="url(#gOra)"/><path d="M104 294 L123.0 294.0" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L117.4 307.4" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L104.0 313.0" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L90.6 307.4" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L85.0 294.0" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L90.6 280.6" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L104.0 275.0" stroke="#FFE2B0" stroke-width="1.6"/><path d="M104 294 L117.4 280.6" stroke="#FFE2B0" stroke-width="1.6"/><circle cx="104" cy="294" r="3" fill="#FFE2B0"/><path d="M160 274 q4 -10 12 -12" stroke="#5E8F3A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="160" cy="276" r="9" fill="url(#gGra)"/><circle cx="157" cy="273" r="2.2" fill="#fff" opacity=".45"/><circle cx="150" cy="284" r="9" fill="url(#gGra)"/><circle cx="147" cy="281" r="2.2" fill="#fff" opacity=".45"/><circle cx="170" cy="284" r="9" fill="url(#gGra)"/><circle cx="167" cy="281" r="2.2" fill="#fff" opacity=".45"/><circle cx="140" cy="292" r="9" fill="url(#gGra)"/><circle cx="137" cy="289" r="2.2" fill="#fff" opacity=".45"/><circle cx="160" cy="293" r="9" fill="url(#gGra)"/><circle cx="157" cy="290" r="2.2" fill="#fff" opacity=".45"/><circle cx="180" cy="292" r="9" fill="url(#gGra)"/><circle cx="177" cy="289" r="2.2" fill="#fff" opacity=".45"/><circle cx="150" cy="302" r="9" fill="url(#gGra)"/><circle cx="147" cy="299" r="2.2" fill="#fff" opacity=".45"/><circle cx="170" cy="302" r="9" fill="url(#gGra)"/><circle cx="167" cy="299" r="2.2" fill="#fff" opacity=".45"/>
+</svg>
+      <img class="hv-photo" src="assets/hero-food.jpg" alt="Foto makanan sehat" onerror="this.remove()">
+      <svg class="hv-deco d1"><use href="#s-tomato"/></svg>
+      <svg class="hv-deco d2"><use href="#s-leaf"/></svg>
+      <svg class="hv-deco d3"><use href="#s-chili"/></svg>
+      <svg class="hv-deco d4"><use href="#s-carrot"/></svg>
+      <svg class="hv-deco d5"><use href="#s-tomato"/></svg>
+      <div class="hv-chip c1"><i style="--c:#2E8B57"></i><div><b>Sayur &amp; buah</b><span>Isi ½ piringmu</span></div></div>
+      <div class="hv-chip c2"><i style="--c:#E0A030"></i><div><b>Makanan pokok</b><span>Sumber karbohidrat</span></div></div>
+      <div class="hv-chip c3"><i style="--c:#D2492D"></i><div><b>Lauk pauk</b><span>Sumber protein</span></div></div>
+      <div class="hv-chip c4"><div class="kc">🔥</div><div><b id="heroCal">683 kkal</b><span>Contoh 1 porsi · klik untuk coba</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item"><div class="trust-icon-box">📸</div><div><strong>Foto & Kamera HP</strong><span>Upload file atau kamera langsung</span></div></div>
+    <div class="trust-item"><div class="trust-icon-box">🎯</div><div><strong>Deteksi YOLOv8</strong><span>Real-time, 5 kategori utama</span></div></div>
+    <div class="trust-item"><div class="trust-icon-box">📊</div><div><strong>Dataset Lokal</strong><span>67 item gizi makanan Indonesia</span></div></div>
+    <div class="trust-item"><div class="trust-icon-box">🤖</div><div><strong>Saran Gemini AI</strong><span>Evaluasi & rekomendasi menu</span></div></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="main-wrap" id="analisis">
+  <div class="workspace-card">
+    <div class="sec-hdr">
+      <span class="sec-title">📷 Input Gambar Makanan</span>
+      <div class="sec-actions">
+        <button class="sec-link" onclick="openDatasetModal()">📚 Lihat Dataset (67)</button>
+      </div>
+    </div>
+
+    <div class="input-toolbar">
+      <div class="input-tabs">
+        <button class="input-tab active" id="tabBtnUpload" onclick="switchTab('upload',this)">📁 Unggah Foto</button>
+        <button class="input-tab" id="tabBtnCamera" onclick="switchTab('camera',this)">📷 Kamera HP</button>
+      </div>
+      <div class="sample-bar">
+        <span class="sample-lbl">Coba Contoh:</span>
+        <button class="sample-chip" onclick="loadSample('nasi_goreng',this)">🍛 Nasi Goreng</button>
+        <button class="sample-chip" onclick="loadSample('gado_gado',this)">🥗 Gado-Gado</button>
+        <button class="sample-chip" onclick="loadSample('sarapan',this)">🥪 Sarapan Sehat</button>
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="tab-upload" class="tab-content show">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" onchange="handleFile(this)">
+        <div id="uploadDefault">
+          <div class="upload-icon">📁</div>
+          <div class="upload-title">Seret & lepas gambar makanan, atau klik untuk memilih</div>
+          <div class="upload-sub">Pastikan makanan terlihat jelas agar deteksi & estimasi gizi lebih akurat</div>
+          <div class="upload-formats">
+            <span class="fmt-badge">JPG</span><span class="fmt-badge">JPEG</span><span class="fmt-badge">PNG</span><span class="fmt-badge">WEBP</span>
+          </div>
+        </div>
+        <div class="upload-preview" id="uploadPreview">
+          <img id="previewImg" src="" alt="Preview makanan">
+          <div class="preview-caption" id="previewCaption">Foto siap dianalisis</div>
+          <button class="preview-clear" onclick="clearUpload(event)" title="Hapus foto">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMERA -->
+    <div id="tab-camera" class="tab-content">
+      <div class="cam-wrap">
+        <div class="cam-header">
+          <div class="cam-header-l">
+            <div class="cam-dot"></div>
+            <span>Kamera Langsung — arahkan ke hidangan</span>
+          </div>
+          <span style="font-size:.72rem;color:rgba(255,255,255,.65)" id="camStatusTxt">Nonaktif</span>
+        </div>
+        <div class="cam-body">
+          <div class="cam-feed-wrap" id="camFeedWrap">
+            <div class="cam-placeholder" id="camPlaceholder">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="4" y="12" width="40" height="30" rx="5" stroke="rgba(76,175,125,.55)" stroke-width="2"/><circle cx="24" cy="27" r="9" stroke="rgba(76,175,125,.55)" stroke-width="2"/><rect x="16" y="6" width="12" height="7" rx="3" fill="rgba(76,175,125,.25)"/></svg>
+              <p>Klik "Aktifkan Kamera" untuk memotret makanan secara langsung</p>
+            </div>
+            <video id="camVideo" autoplay playsinline style="display:none"></video>
+            <div class="scan-corner sc-tl"></div>
+            <div class="scan-corner sc-tr"></div>
+            <div class="scan-corner sc-bl"></div>
+            <div class="scan-corner sc-br"></div>
+            <div class="scan-line" id="scanLine"></div>
+          </div>
+          <div class="cam-actions">
+            <button class="cam-btn cb-start" id="camStartBtn" onclick="startCamera()">▶ Aktifkan Kamera</button>
+            <button class="cam-btn cb-snap" id="camSnapBtn" onclick="takeSnap()" disabled>📸 Ambil Foto</button>
+            <button class="cam-btn cb-stop" id="camStopBtn" onclick="stopCamera()" style="display:none">■ Matikan</button>
+            <button class="cam-btn cb-retake" id="camClearBtn" onclick="clearSnap()" style="display:none">🗑️ Hapus Foto</button>
+          </div>
+          <canvas id="snapCanvas" style="display:none"></canvas>
+          <div class="snap-preview" id="snapPreview">
+            <p>📸 Foto berhasil diambil — siap dianalisis:</p>
+            <img id="snapImg" src="" alt="Snapshot makanan">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="settings-card">
+      <div class="settings-header" onclick="toggleSettings()">
+        <span>⚙️ Pengaturan Deteksi & Porsi</span>
+        <div class="settings-summary">
+          <span class="set-pill" id="confPill">Conf: 0.40</span>
+          <span class="set-pill" id="portionPill">Porsi: 1.0× Sedang</span>
+        </div>
+        <svg class="settings-arrow" id="settingsArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="settings-body" id="settingsBody" style="display:none">
+        <div class="sg">
+          <label>Confidence Threshold (Filter Deteksi YOLO)</label>
+          <div class="slider-wrap">
+            <input type="range" min="10" max="90" step="5" value="40" id="confSlider" oninput="onConfChange(this.value)">
+            <span class="slider-val" id="confVal">0.40</span>
+          </div>
+        </div>
+        <div class="sg">
+          <label>Estimasi Pengali Porsi Global</label>
+          <div class="portion-btns">
+            <button class="portion-btn" data-val="0.5" onclick="setPortion(this,0.5)">0.5× Kecil</button>
+            <button class="portion-btn active" data-val="1.0" onclick="setPortion(this,1.0)">1.0× Sedang</button>
+            <button class="portion-btn" data-val="1.5" onclick="setPortion(this,1.5)">1.5× Besar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYZE -->
+    <button class="analyze-btn" id="analyzeBtn" onclick="doAnalyze()">🔍 Analisis Makanan</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsSection" style="display:none">
+    <div class="sec-hdr">
+      <span class="sec-title">🎯 Hasil Deteksi YOLO</span>
+      <div class="sec-actions">
+        <button class="sec-link" onclick="doAnalyze(true)">🔄 Deteksi Ulang</button>
+      </div>
+    </div>
+    <div class="results-grid">
+      <div class="result-img-card">
+        <div class="ric-label"><span>📷 Foto Asli</span><span id="origMeta">Siap</span></div>
+        <div class="img-slot" id="origSlot"></div>
+      </div>
+      <div class="result-img-card">
+        <div class="ric-label"><span>🎯 Deteksi Objek</span><span id="detCount">0 item</span></div>
+        <div class="img-slot" id="detSlot"></div>
+      </div>
+    </div>
+
+    <div class="sec-hdr"><span class="sec-title">📊 Ringkasan Gizi Total</span></div>
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Kalori</div>
+        <div class="metric-value" id="mCal">0</div>
+        <div class="metric-unit">kkal</div>
+        <div class="metric-akg"><div class="metric-akg-fill" id="akgCalBar" style="width:0%"></div></div>
+        <div class="metric-akg-txt" id="akgCalTxt">0% dari 2000 kkal</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Protein</div>
+        <div class="metric-value" id="mProt">0.0</div>
+        <div class="metric-unit">gram</div>
+        <div class="metric-akg"><div class="metric-akg-fill" id="akgProtBar" style="width:0%"></div></div>
+        <div class="metric-akg-txt" id="akgProtTxt">0% dari 60 g</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Karbohidrat</div>
+        <div class="metric-value" id="mCarb">0.0</div>
+        <div class="metric-unit">gram</div>
+        <div class="metric-akg"><div class="metric-akg-fill" id="akgCarbBar" style="width:0%"></div></div>
+        <div class="metric-akg-txt" id="akgCarbTxt">0% dari 300 g</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Lemak</div>
+        <div class="metric-value" id="mFat">0.0</div>
+        <div class="metric-unit">gram</div>
+        <div class="metric-akg"><div class="metric-akg-fill" id="akgFatBar" style="width:0%"></div></div>
+        <div class="metric-akg-txt" id="akgFatTxt">0% dari 67 g</div>
+      </div>
+    </div>
+
+    <div class="sec-hdr">
+      <span class="sec-title">🍽️ Rincian Per Makanan</span>
+      <div class="sec-actions">
+        <button class="sec-link" onclick="openDatasetModal()">📚 Jelajahi Dataset</button>
+        <button class="sec-link" onclick="openModal()">➕ Tambah Manual</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Makanan (YOLO)</th>
+              <th>Dataset</th>
+              <th>Status</th>
+              <th>Conf.</th>
+              <th>Porsi</th>
+              <th>Kalori</th>
+              <th>Protein</th>
+              <th>Karbo</th>
+              <th>Lemak</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="foodBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="chart-card">
+        <div class="card-title">
+          <span>📈 Komposisi Makronutrisi</span>
+          <span style="font-size:.72rem;color:var(--tx);font-weight:600" id="macroTotalG">0 g total</span>
+        </div>
+        <div class="donut-wrap">
+          <svg width="120" height="120" viewBox="0 0 120 120" id="donutSvg">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#DCE8E0" stroke-width="18"/>
+            <circle id="segProt" cx="60" cy="60" r="44" fill="none" stroke="#2E8B57" stroke-width="18" stroke-dasharray="0 276.46" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+            <circle id="segCarb" cx="60" cy="60" r="44" fill="none" stroke="#4CAF7D" stroke-width="18" stroke-dasharray="0 276.46" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+            <circle id="segFat"  cx="60" cy="60" r="44" fill="none" stroke="#B8D4BD" stroke-width="18" stroke-dasharray="0 276.46" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+            <text x="60" y="56" text-anchor="middle" font-size="14" font-weight="800" fill="#0D2B1A" id="donutTotalCal">0</text>
+            <text x="60" y="70" text-anchor="middle" font-size="9" fill="#627F6B">kkal</text>
+          </svg>
+          <div class="legend-list">
+            <div class="legend-item"><div class="legend-dot" style="background:#2E8B57"></div>Protein<span class="legend-pct" id="pctProt">0%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#4CAF7D"></div>Karbohidrat<span class="legend-pct" id="pctCarb">0%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#B8D4BD"></div>Lemak<span class="legend-pct" id="pctFat">0%</span></div>
+          </div>
+        </div>
+        <div class="mini-bars" id="miniBars"></div>
+      </div>
+
+      <div class="llm-card" id="llmCard">
+        <div class="llm-eyebrow">🤖 Gemini AI Analysis</div>
+        <h3>Analisis & Saran Gizi Personal</h3>
+        <div class="llm-sec">
+          <div class="llm-sec-title">Ringkasan Hidangan</div>
+          <div class="llm-sec-body" id="llmSummary">-</div>
+        </div>
+        <div class="llm-sec">
+          <div class="llm-sec-title">Evaluasi Keseimbangan Gizi</div>
+          <div class="llm-sec-body" id="llmBalance">-</div>
+        </div>
+        <div class="llm-sec">
+          <div class="llm-sec-title">Saran Penyesuaian Menu</div>
+          <div class="llm-sec-body" id="llmAdvice">-</div>
+        </div>
+        <div class="llm-actions">
+          <button class="llm-btn" onclick="refreshAiAdvice()">✨ Perbarui Analisis AI</button>
+          <button class="llm-btn-ghost" onclick="copySummary()">📋 Salin Ringkasan</button>
+          <button class="llm-btn-ghost" onclick="saveCurrentToHistory(true)">💾 Simpan Riwayat</button>
+          <button class="llm-btn-ghost" onclick="resetAll()">🔄 Analisis Foto Baru</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIWAYAT -->
+  <div class="history-card" id="riwayat">
+    <div class="sec-hdr">
+      <span class="sec-title">🕘 Riwayat Analisis</span>
+      <div class="sec-actions">
+        <button class="sec-link" id="clearHistoryBtn" onclick="clearHistory()">🗑️ Bersihkan Riwayat</button>
+      </div>
+    </div>
+    <div id="historyContainer"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="about-banner" id="tentang">
+    <div class="about-left">
+      <h2>Teknologi<br><em>YOLO + Gemini</em><br>Untuk Gizimu.</h2>
+      <p>Model deteksi makanan real-time dikombinasikan dengan dataset gizi lokal Indonesia dan kecerdasan Gemini AI untuk analisis nutrisi yang praktis dan mudah dipahami.</p>
+      <div class="about-stats">
+        <div><div class="astat-num">YOLOv8</div><div class="astat-lbl">Model Deteksi Objek</div></div>
+        <div><div class="astat-num">67 item</div><div class="astat-lbl">Dataset Gizi Lokal</div></div>
+        <div><div class="astat-num">Gemini AI</div><div class="astat-lbl">Saran Nutrisi Personal</div></div>
+      </div>
+    </div>
+    <div class="about-right">
+      <div class="phone-mockup">
+        <div class="phone-screen">
+          🍜
+          <div class="phone-scan-line"></div>
+          <div class="phone-corner pc-tl"></div>
+          <div class="phone-corner pc-tr"></div>
+          <div class="phone-corner pc-bl"></div>
+          <div class="phone-corner pc-br"></div>
+        </div>
+        <div class="phone-bar">FoodNutri AI · Scan Mode</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CARA KERJA -->
+<section id="cara-kerja">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-eyebrow">Cara Kerja</div>
+    <h2 class="section-heading">Dari Foto ke <em>Analisis Gizi</em><br>dalam 3 Langkah</h2>
+    <p class="section-sub">Klik salah satu langkah di bawah untuk langsung menuju bagian terkait.</p>
+    <div class="hiw-steps">
+      <div class="hiw-step" onclick="scrollToSection('analisis')">
+        <div class="hiw-img">
+          <div class="step-num">1</div>
+          <svg width="90" height="80" viewBox="0 0 90 80" fill="none">
+            <rect x="10" y="20" width="70" height="52" rx="8" fill="rgba(76,175,125,.15)" stroke="rgba(76,175,125,.45)" stroke-width="1.5"/>
+            <circle cx="45" cy="46" r="18" fill="none" stroke="rgba(76,175,125,.6)" stroke-width="1.5"/>
+            <circle cx="45" cy="46" r="10" fill="rgba(76,175,125,.25)"/>
+            <rect x="30" y="12" width="20" height="10" rx="4" fill="rgba(76,175,125,.2)" stroke="rgba(76,175,125,.35)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="hiw-body">
+          <div class="hiw-title">📸 Upload atau Foto Langsung</div>
+          <div class="hiw-desc">Unggah foto makanan dari galeri, gunakan kamera HP, atau pilih contoh hidangan untuk uji cepat.</div>
+        </div>
+      </div>
+      <div class="hiw-step" onclick="openSettingsAndScroll()">
+        <div class="hiw-img">
+          <div class="step-num">2</div>
+          <svg width="100" height="80" viewBox="0 0 100 80" fill="none">
+            <rect x="15" y="10" width="70" height="60" rx="6" fill="rgba(76,175,125,.08)" stroke="rgba(76,175,125,.25)" stroke-width="1"/>
+            <rect x="20" y="18" width="32" height="28" rx="4" fill="rgba(76,175,125,.18)" stroke="#4CAF7D" stroke-width="1.5" stroke-dasharray="4 2"/>
+            <rect x="58" y="22" width="22" height="20" rx="4" fill="rgba(231,76,60,.16)" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4 2"/>
+            <rect x="25" y="52" width="40" height="12" rx="3" fill="rgba(76,175,125,.18)" stroke="#4CAF7D" stroke-width="1" stroke-dasharray="3 2"/>
+          </svg>
+        </div>
+        <div class="hiw-body">
+          <div class="hiw-title">🎯 YOLO Mendeteksi Makanan</div>
+          <div class="hiw-desc">Atur Confidence Threshold & porsi. Model mendeteksi 5 kategori (buah, lauk, makanan pokok, sayur, susu).</div>
+        </div>
+      </div>
+      <div class="hiw-step" onclick="openDatasetModal()">
+        <div class="hiw-img">
+          <div class="step-num">3</div>
+          <svg width="100" height="80" viewBox="0 0 100 80" fill="none">
+            <rect x="12" y="55" width="14" height="20" rx="3" fill="#2E8B57" opacity=".85"/>
+            <rect x="32" y="38" width="14" height="37" rx="3" fill="#4CAF7D" opacity=".85"/>
+            <rect x="52" y="48" width="14" height="27" rx="3" fill="#6BA887" opacity=".85"/>
+            <rect x="72" y="42" width="14" height="33" rx="3" fill="#B8D4BD" opacity=".85"/>
+            <line x1="10" y1="75" x2="90" y2="75" stroke="rgba(76,175,125,.35)" stroke-width="1"/>
+            <circle cx="75" cy="20" r="12" fill="none" stroke="#4CAF7D" stroke-width="2" stroke-dasharray="20 10 15 10"/>
+          </svg>
+        </div>
+        <div class="hiw-body">
+          <div class="hiw-title">🤖 Kalkulasi Gizi & Gemini AI</div>
+          <div class="hiw-desc">Cocokkan ke 67 makanan lokal, pantau komposisi makronutrisi, lalu baca evaluasi & saran menu AI.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL TAMBAH MANUAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">
+      <span>➕ Tambah Makanan Manual</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mf">
+      <label>Cari Nama Makanan</label>
+      <input type="text" id="modalSearch" placeholder="Ketik contoh: nasi, ayam, kangkung, susu..." oninput="populateManualSelect()">
+    </div>
+    <div class="mf">
+      <label>Pilih Makanan dari Dataset Lokal</label>
+      <select id="modalFood" onchange="updateModalPreview()"></select>
+    </div>
+    <div class="mf">
+      <label>Pengali Porsi (1.0 = porsi standar)</label>
+      <input type="number" id="modalPortion" value="1.0" min="0.1" max="5" step="0.1" oninput="updateModalPreview()">
+    </div>
+    <div class="modal-preview" id="modalPreview">Pilih makanan untuk melihat perkiraan gizinya.</div>
+    <button class="modal-add-btn" onclick="addManual()">✅ Tambahkan ke Daftar</button>
+  </div>
+</div>
+
+<!-- MODAL DATASET -->
+<div class="modal-overlay" id="datasetOverlay" onclick="if(event.target===this)closeDatasetModal()">
+  <div class="modal wide">
+    <div class="modal-title">
+      <span>📚 Dataset Gizi Lokal Indonesia (67 Item)</span>
+      <button class="modal-close" onclick="closeDatasetModal()">✕</button>
+    </div>
+    <div class="mf">
+      <input type="text" id="dsSearch" placeholder="Cari makanan atau deskripsi..." oninput="renderDatasetList()">
+    </div>
+    <div class="cat-pills" id="dsCatPills">
+      <button class="cat-pill active" onclick="setDsCat('all',this)">Semua (67)</button>
+      <button class="cat-pill" onclick="setDsCat('makanan_pokok',this)">🍚 Pokok</button>
+      <button class="cat-pill" onclick="setDsCat('lauk',this)">🍗 Lauk</button>
+      <button class="cat-pill" onclick="setDsCat('sayur',this)">🥦 Sayur</button>
+      <button class="cat-pill" onclick="setDsCat('buah',this)">🍎 Buah</button>
+      <button class="cat-pill" onclick="setDsCat('susu',this)">🥛 Susu</button>
+    </div>
+    <div class="ds-list" id="dsList"></div>
+  </div>
+</div>
+
+<!-- MODAL INFO TEKNOLOGI -->
+<div class="modal-overlay" id="infoOverlay" onclick="if(event.target===this)closeInfoModal()">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="infoModalTitle">ℹ️ Informasi Teknologi</span>
+      <button class="modal-close" onclick="closeInfoModal()">✕</button>
+    </div>
+    <div id="infoModalBody" style="font-size:.86rem;color:var(--tm);line-height:1.7"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo"><div class="logo-icon">FN</div><span class="logo-text" style="margin-left:8px">FoodNutri AI</span></div>
+      <p>Deteksi makanan berbasis YOLO dan analisis gizi otomatis untuk gaya hidup lebih sehat.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Aplikasi</h4>
+      <a onclick="switchTabByName('upload');scrollToSection('analisis')">Analisis Foto</a>
+      <a onclick="switchTabByName('camera');scrollToSection('analisis')">Kamera HP</a>
+      <a onclick="scrollToSection('riwayat')">Riwayat Analisis</a>
+      <a onclick="scrollToSection('cara-kerja')">Cara Kerja</a>
+    </div>
+    <div class="footer-col">
+      <h4>Teknologi</h4>
+      <a onclick="openInfoModal('yolo')">YOLO (Ultralytics)</a>
+      <a onclick="openInfoModal('gemini')">Gemini AI</a>
+      <a onclick="openInfoModal('streamlit')">Streamlit Backend</a>
+      <a onclick="openDatasetModal()">Dataset Gizi Lokal</a>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a onclick="scrollToSection('tentang')">Tentang</a>
+      <a onclick="openInfoModal('panduan')">Panduan Penggunaan</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 FoodNutri AI — Dibuat dengan Streamlit + YOLOv8 + Gemini AI</p>
+    <p>Estimasi gizi bukan pengganti konsultasi ahli gizi profesional.</p>
+  </div>
+</footer>
+
+<script>
+// ── DATASET LOKAL (disinkronkan dengan data/nutrition_dataset.csv) ──
+const FOOD_DATASET = [
+  {food_name:"buah",calories:60,protein_g:0.8,carbs_g:14.5,fat_g:0.3,serving_size_g:150,kategori:"buah",deskripsi:"Rata-rata buah segar (pisang/apel/jeruk/mangga)"},
+  {food_name:"pisang",calories:89,protein_g:1.1,carbs_g:22.8,fat_g:0.3,serving_size_g:120,kategori:"buah",deskripsi:"Pisang ambon/raja ukuran sedang"},
+  {food_name:"apel",calories:52,protein_g:0.3,carbs_g:13.8,fat_g:0.2,serving_size_g:150,kategori:"buah",deskripsi:"Apel merah/hijau ukuran sedang"},
+  {food_name:"jeruk",calories:47,protein_g:0.9,carbs_g:11.8,fat_g:0.1,serving_size_g:130,kategori:"buah",deskripsi:"Jeruk manis ukuran sedang"},
+  {food_name:"mangga",calories:60,protein_g:0.8,carbs_g:15.0,fat_g:0.4,serving_size_g:200,kategori:"buah",deskripsi:"Mangga harum manis"},
+  {food_name:"semangka",calories:30,protein_g:0.6,carbs_g:7.6,fat_g:0.2,serving_size_g:300,kategori:"buah",deskripsi:"Semangka merah"},
+  {food_name:"melon",calories:34,protein_g:0.8,carbs_g:8.2,fat_g:0.2,serving_size_g:200,kategori:"buah",deskripsi:"Melon hijau/kuning"},
+  {food_name:"pepaya",calories:43,protein_g:0.5,carbs_g:10.8,fat_g:0.3,serving_size_g:200,kategori:"buah",deskripsi:"Pepaya matang"},
+  {food_name:"anggur",calories:67,protein_g:0.6,carbs_g:17.2,fat_g:0.4,serving_size_g:100,kategori:"buah",deskripsi:"Anggur merah/hijau"},
+  {food_name:"nanas",calories:50,protein_g:0.5,carbs_g:13.1,fat_g:0.1,serving_size_g:150,kategori:"buah",deskripsi:"Nanas segar"},
+  {food_name:"strawberry",calories:32,protein_g:0.7,carbs_g:7.7,fat_g:0.3,serving_size_g:100,kategori:"buah",deskripsi:"Stroberi segar"},
+  {food_name:"lauk",calories:200,protein_g:18.5,carbs_g:5.0,fat_g:12.0,serving_size_g:100,kategori:"lauk",deskripsi:"Rata-rata lauk pauk (protein hewani/nabati)"},
+  {food_name:"ayam_goreng",calories:298,protein_g:27.0,carbs_g:3.5,fat_g:19.0,serving_size_g:100,kategori:"lauk",deskripsi:"Ayam goreng tanpa kulit"},
+  {food_name:"ayam_bakar",calories:165,protein_g:25.0,carbs_g:2.0,fat_g:6.5,serving_size_g:100,kategori:"lauk",deskripsi:"Ayam bakar bumbu"},
+  {food_name:"ikan_goreng",calories:196,protein_g:22.0,carbs_g:4.5,fat_g:10.0,serving_size_g:100,kategori:"lauk",deskripsi:"Ikan goreng (lele/nila/mujair)"},
+  {food_name:"ikan_bakar",calories:128,protein_g:24.0,carbs_g:1.0,fat_g:3.5,serving_size_g:100,kategori:"lauk",deskripsi:"Ikan bakar bumbu kecap"},
+  {food_name:"telur_goreng",calories:196,protein_g:13.6,carbs_g:0.6,fat_g:15.4,serving_size_g:55,kategori:"lauk",deskripsi:"Telur ayam goreng 1 butir"},
+  {food_name:"telur_rebus",calories:155,protein_g:13.0,carbs_g:1.1,fat_g:11.0,serving_size_g:55,kategori:"lauk",deskripsi:"Telur ayam rebus 1 butir"},
+  {food_name:"tempe_goreng",calories:193,protein_g:20.8,carbs_g:7.7,fat_g:11.0,serving_size_g:100,kategori:"lauk",deskripsi:"Tempe goreng"},
+  {food_name:"tempe_bacem",calories:218,protein_g:18.5,carbs_g:15.0,fat_g:9.5,serving_size_g:100,kategori:"lauk",deskripsi:"Tempe bacem"},
+  {food_name:"tahu_goreng",calories:160,protein_g:12.5,carbs_g:4.5,fat_g:10.5,serving_size_g:100,kategori:"lauk",deskripsi:"Tahu putih goreng"},
+  {food_name:"tahu_bacem",calories:145,protein_g:11.0,carbs_g:8.5,fat_g:8.0,serving_size_g:100,kategori:"lauk",deskripsi:"Tahu bacem"},
+  {food_name:"daging_sapi",calories:250,protein_g:26.0,carbs_g:0.0,fat_g:16.0,serving_size_g:100,kategori:"lauk",deskripsi:"Daging sapi has dalam"},
+  {food_name:"daging_kambing",calories:243,protein_g:27.0,carbs_g:0.0,fat_g:14.0,serving_size_g:100,kategori:"lauk",deskripsi:"Daging kambing"},
+  {food_name:"bakso",calories:210,protein_g:14.5,carbs_g:12.0,fat_g:11.5,serving_size_g:150,kategori:"lauk",deskripsi:"Bakso sapi 5 biji + kuah"},
+  {food_name:"rendang",calories:193,protein_g:19.5,carbs_g:4.0,fat_g:11.0,serving_size_g:100,kategori:"lauk",deskripsi:"Rendang daging sapi"},
+  {food_name:"pindang",calories:120,protein_g:22.0,carbs_g:2.0,fat_g:3.0,serving_size_g:100,kategori:"lauk",deskripsi:"Ikan pindang"},
+  {food_name:"udang_goreng",calories:185,protein_g:21.0,carbs_g:3.5,fat_g:9.5,serving_size_g:100,kategori:"lauk",deskripsi:"Udang goreng tepung"},
+  {food_name:"makanan_pokok",calories:180,protein_g:4.0,carbs_g:38.5,fat_g:0.8,serving_size_g:200,kategori:"makanan_pokok",deskripsi:"Rata-rata makanan pokok (karbohidrat)"},
+  {food_name:"nasi_putih",calories:175,protein_g:3.2,carbs_g:39.8,fat_g:0.3,serving_size_g:200,kategori:"makanan_pokok",deskripsi:"Nasi putih 1 centong (200g)"},
+  {food_name:"nasi_goreng",calories:340,protein_g:8.5,carbs_g:52.0,fat_g:10.5,serving_size_g:250,kategori:"makanan_pokok",deskripsi:"Nasi goreng biasa 1 porsi"},
+  {food_name:"nasi_uduk",calories:330,protein_g:7.5,carbs_g:48.0,fat_g:12.0,serving_size_g:250,kategori:"makanan_pokok",deskripsi:"Nasi uduk 1 porsi"},
+  {food_name:"nasi_kuning",calories:290,protein_g:6.0,carbs_g:52.0,fat_g:6.5,serving_size_g:200,kategori:"makanan_pokok",deskripsi:"Nasi kuning 1 porsi"},
+  {food_name:"mie_goreng",calories:350,protein_g:9.5,carbs_g:54.0,fat_g:10.0,serving_size_g:250,kategori:"makanan_pokok",deskripsi:"Mie goreng 1 porsi"},
+  {food_name:"mie_rebus",calories:280,protein_g:9.0,carbs_g:48.0,fat_g:6.0,serving_size_g:300,kategori:"makanan_pokok",deskripsi:"Mie rebus kuah 1 porsi"},
+  {food_name:"roti_tawar",calories:265,protein_g:8.9,carbs_g:49.0,fat_g:3.2,serving_size_g:100,kategori:"makanan_pokok",deskripsi:"Roti tawar putih 2 lembar"},
+  {food_name:"roti_bakar",calories:290,protein_g:8.0,carbs_g:52.0,fat_g:6.0,serving_size_g:100,kategori:"makanan_pokok",deskripsi:"Roti bakar dengan mentega"},
+  {food_name:"kentang_rebus",calories:87,protein_g:1.9,carbs_g:20.1,fat_g:0.1,serving_size_g:150,kategori:"makanan_pokok",deskripsi:"Kentang rebus tanpa kulit"},
+  {food_name:"kentang_goreng",calories:312,protein_g:3.4,carbs_g:41.0,fat_g:14.9,serving_size_g:150,kategori:"makanan_pokok",deskripsi:"Kentang goreng (french fries)"},
+  {food_name:"lontong",calories:84,protein_g:1.5,carbs_g:18.8,fat_g:0.3,serving_size_g:100,kategori:"makanan_pokok",deskripsi:"Lontong/ketupat"},
+  {food_name:"singkong_rebus",calories:154,protein_g:1.2,carbs_g:36.8,fat_g:0.3,serving_size_g:150,kategori:"makanan_pokok",deskripsi:"Singkong rebus"},
+  {food_name:"jagung_rebus",calories:86,protein_g:3.3,carbs_g:19.0,fat_g:1.2,serving_size_g:150,kategori:"makanan_pokok",deskripsi:"Jagung manis rebus 1 tongkol"},
+  {food_name:"bubur_ayam",calories:180,protein_g:8.5,carbs_g:25.5,fat_g:5.0,serving_size_g:350,kategori:"makanan_pokok",deskripsi:"Bubur ayam 1 mangkok"},
+  {food_name:"sayur",calories:45,protein_g:2.5,carbs_g:7.0,fat_g:0.8,serving_size_g:150,kategori:"sayur",deskripsi:"Rata-rata sayuran hijau/campuran"},
+  {food_name:"kangkung_tumis",calories:65,protein_g:3.5,carbs_g:6.0,fat_g:3.5,serving_size_g:100,kategori:"sayur",deskripsi:"Kangkung tumis bawang putih"},
+  {food_name:"bayam_rebus",calories:23,protein_g:2.9,carbs_g:3.6,fat_g:0.4,serving_size_g:100,kategori:"sayur",deskripsi:"Bayam rebus tanpa garam"},
+  {food_name:"brokoli_rebus",calories:34,protein_g:2.8,carbs_g:6.6,fat_g:0.4,serving_size_g:100,kategori:"sayur",deskripsi:"Brokoli rebus"},
+  {food_name:"wortel_rebus",calories:41,protein_g:0.9,carbs_g:9.6,fat_g:0.2,serving_size_g:100,kategori:"sayur",deskripsi:"Wortel rebus"},
+  {food_name:"kacang_panjang",calories:47,protein_g:2.8,carbs_g:8.3,fat_g:0.4,serving_size_g:100,kategori:"sayur",deskripsi:"Kacang panjang rebus"},
+  {food_name:"buncis_rebus",calories:31,protein_g:1.8,carbs_g:7.1,fat_g:0.1,serving_size_g:100,kategori:"sayur",deskripsi:"Buncis rebus"},
+  {food_name:"sop_sayur",calories:55,protein_g:3.0,carbs_g:7.5,fat_g:1.5,serving_size_g:250,kategori:"sayur",deskripsi:"Sop sayuran campuran 1 mangkok"},
+  {food_name:"capcay",calories:120,protein_g:6.5,carbs_g:10.0,fat_g:6.0,serving_size_g:250,kategori:"sayur",deskripsi:"Cap cay campur 1 porsi"},
+  {food_name:"tumis_tauge",calories:80,protein_g:4.5,carbs_g:7.0,fat_g:4.0,serving_size_g:150,kategori:"sayur",deskripsi:"Tumis tauge"},
+  {food_name:"gado_gado",calories:280,protein_g:12.0,carbs_g:22.0,fat_g:16.0,serving_size_g:300,kategori:"sayur",deskripsi:"Gado-gado 1 porsi + saus kacang"},
+  {food_name:"urap_sayur",calories:120,protein_g:4.0,carbs_g:10.0,fat_g:7.5,serving_size_g:150,kategori:"sayur",deskripsi:"Urap sayur dengan kelapa parut"},
+  {food_name:"pecel",calories:195,protein_g:8.5,carbs_g:18.0,fat_g:10.5,serving_size_g:200,kategori:"sayur",deskripsi:"Pecel sayur dengan saus kacang"},
+  {food_name:"sayur_lodeh",calories:85,protein_g:3.5,carbs_g:10.0,fat_g:4.0,serving_size_g:250,kategori:"sayur",deskripsi:"Sayur lodeh santan 1 mangkok"},
+  {food_name:"susu",calories:120,protein_g:6.5,carbs_g:10.0,fat_g:6.5,serving_size_g:200,kategori:"susu",deskripsi:"Rata-rata susu sapi/produk susu"},
+  {food_name:"susu_sapi_full",calories:122,protein_g:8.0,carbs_g:11.7,fat_g:4.8,serving_size_g:200,kategori:"susu",deskripsi:"Susu sapi full cream 1 gelas"},
+  {food_name:"susu_skim",calories:83,protein_g:8.3,carbs_g:12.2,fat_g:0.2,serving_size_g:200,kategori:"susu",deskripsi:"Susu skim 1 gelas"},
+  {food_name:"susu_kedelai",calories:90,protein_g:7.0,carbs_g:8.5,fat_g:4.0,serving_size_g:200,kategori:"susu",deskripsi:"Susu kedelai tanpa gula 1 gelas"},
+  {food_name:"yogurt_plain",calories:100,protein_g:10.0,carbs_g:13.5,fat_g:0.5,serving_size_g:200,kategori:"susu",deskripsi:"Yogurt plain tanpa gula"},
+  {food_name:"yogurt_buah",calories:150,protein_g:7.0,carbs_g:25.0,fat_g:2.5,serving_size_g:200,kategori:"susu",deskripsi:"Yogurt rasa buah"},
+  {food_name:"keju",calories:402,protein_g:25.0,carbs_g:1.3,fat_g:33.1,serving_size_g:30,kategori:"susu",deskripsi:"Keju cheddar 1 lembar (30g)"},
+  {food_name:"es_krim",calories:207,protein_g:3.5,carbs_g:24.0,fat_g:11.0,serving_size_g:100,kategori:"susu",deskripsi:"Es krim vanilla 1 scoop"},
+  {food_name:"susu_coklat",calories:158,protein_g:8.0,carbs_g:26.0,fat_g:4.3,serving_size_g:200,kategori:"susu",deskripsi:"Susu coklat kemasan 1 gelas"},
+  {food_name:"mentega",calories:717,protein_g:0.9,carbs_g:0.1,fat_g:81.1,serving_size_g:15,kategori:"susu",deskripsi:"Mentega 1 sendok makan"}
+];
+
+const FOOD_MAP = Object.fromEntries(FOOD_DATASET.map(f => [f.food_name, f]));
+
+const SAMPLES = {
+  nasi_goreng: {
+    title: "Nasi Goreng & Ayam",
+    bg1: "#254E36", bg2: "#122B1C",
+    items: [
+      { yoloLabel: "makanan_pokok", food_name: "nasi_goreng", confidence: 0.94, status: "Cocok", bbox: [12, 18, 46, 54] },
+      { yoloLabel: "lauk", food_name: "ayam_goreng", confidence: 0.87, status: "Cocok", bbox: [54, 16, 34, 42] },
+      { yoloLabel: "sayur", food_name: "sayur", confidence: 0.72, status: "Mirip", bbox: [32, 62, 36, 26] },
+    ],
+    plateItems: [
+      { color:"#E2A44D", label:"Nasi Goreng", x:150, y:125, rx:68, ry:46 },
+      { color:"#B5442E", label:"Ayam Goreng", x:285, y:115, rx:44, ry:34 },
+      { color:"#3EA55D", label:"Acar & Sayur", x:215, y:198, rx:48, ry:24 },
+    ]
+  },
+  gado_gado: {
+    title: "Gado-Gado & Telur",
+    bg1: "#1D4932", bg2: "#0F261A",
+    items: [
+      { yoloLabel: "sayur", food_name: "gado_gado", confidence: 0.91, status: "Cocok", bbox: [16, 16, 48, 56] },
+      { yoloLabel: "lauk", food_name: "telur_rebus", confidence: 0.83, status: "Cocok", bbox: [62, 22, 25, 34] },
+      { yoloLabel: "makanan_pokok", food_name: "lontong", confidence: 0.68, status: "Cocok", bbox: [52, 58, 34, 28] },
+    ],
+    plateItems: [
+      { color:"#49A860", label:"Gado-Gado", x:165, y:135, rx:72, ry:52 },
+      { color:"#F5D76E", label:"Telur Rebus", x:290, y:110, rx:32, ry:26 },
+      { color:"#EAE7DC", label:"Lontong", x:275, y:185, rx:42, ry:24 },
+    ]
+  },
+  sarapan: {
+    title: "Sarapan Sehat",
+    bg1: "#214634", bg2: "#10281B",
+    items: [
+      { yoloLabel: "makanan_pokok", food_name: "roti_bakar", confidence: 0.89, status: "Cocok", bbox: [14, 20, 40, 48] },
+      { yoloLabel: "susu", food_name: "susu_sapi_full", confidence: 0.84, status: "Cocok", bbox: [58, 14, 28, 54] },
+      { yoloLabel: "buah", food_name: "pisang", confidence: 0.78, status: "Cocok", bbox: [24, 66, 44, 22] },
+    ],
+    plateItems: [
+      { color:"#D4954C", label:"Roti Bakar", x:155, y:120, rx:55, ry:42 },
+      { color:"#F6F9F6", label:"Susu Full Cream", x:290, y:125, rx:34, ry:48 },
+      { color:"#F2C94C", label:"Pisang", x:195, y:200, rx:58, ry:20 },
+    ]
+  }
+};
+
+// ── STATE ──
+let currentPortion = 1.0;
+let confThreshold = 0.40;
+let stream = null;
+let hasImage = false;
+let currentImageSrc = "";
+let currentImageLabel = "";
+let currentSampleKey = null;
+let rawDetectedItems = [];
+let activeItems = [];
+let dsCategoryFilter = "all";
+const HISTORY_KEY = "foodnutri_history_v1";
+
+// ── NAVIGATION & SCROLL ──
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function navTo(id, el) {
+  document.querySelectorAll(".nav-links a").forEach(a => a.classList.remove("active"));
+  if (el) el.classList.add("active");
+  else document.querySelector(`.nav-links a[data-section="${id}"]`)?.classList.add("active");
+  scrollToSection(id);
+}
+function toggleMobileNav(forceState) {
+  const drawer = document.getElementById("mobileDrawer");
+  if (typeof forceState === "boolean") drawer.classList.toggle("open", forceState);
+  else drawer.classList.toggle("open");
+}
+function openSettingsAndScroll() {
+  const body = document.getElementById("settingsBody");
+  if (body.style.display === "none") toggleSettings();
+  scrollToSection("analisis");
+}
+function quickTryFromHero() {
+  const firstChip = document.querySelector(".sample-chip");
+  loadSample("nasi_goreng", firstChip);
+  scrollToSection("analisis");
+  setTimeout(() => doAnalyze(), 350);
+}
+
+// ── TABS ──
+function switchTab(tab, btn) {
+  document.querySelectorAll(".input-tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("show"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("tab-" + tab).classList.add("show");
+  if (tab !== "camera") stopCamera();
+}
+function switchTabByName(tab) {
+  switchTab(tab, document.getElementById(tab === "camera" ? "tabBtnCamera" : "tabBtnUpload"));
+}
+
+// ── GENERATE SAMPLE PLATE IMAGE (Canvas dataURL) ──
+function createSampleImageUrl(sampleKey) {
+  const s = SAMPLES[sampleKey];
+  const c = document.createElement("canvas");
+  c.width = 440; c.height = 280;
+  const ctx = c.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 440, 280);
+  grad.addColorStop(0, s.bg1);
+  grad.addColorStop(1, s.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 440, 280);
+
+  // Plate
+  ctx.beginPath();
+  ctx.ellipse(220, 148, 158, 108, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#F4F7F3";
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#CBE5D4";
+  ctx.stroke();
+
+  // Food blobs
+  s.plateItems.forEach(p => {
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.fillStyle = "rgba(13,43,26,0.78)";
+    ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(p.label, p.x, p.y + 4);
+  });
+
+  return c.toDataURL("image/png");
+}
+
+function loadSample(sampleKey, chipEl) {
+  switchTabByName("upload");
+  document.querySelectorAll(".sample-chip").forEach(c => c.classList.remove("active"));
+  if (chipEl) chipEl.classList.add("active");
+  const url = createSampleImageUrl(sampleKey);
+  currentSampleKey = sampleKey;
+  currentImageSrc = url;
+  currentImageLabel = SAMPLES[sampleKey].title;
+  hasImage = true;
+
+  document.getElementById("previewImg").src = url;
+  document.getElementById("previewCaption").textContent = "Contoh hidangan: " + currentImageLabel;
+  document.getElementById("uploadPreview").style.display = "block";
+  document.getElementById("uploadDefault").style.display = "none";
+  showToast("✅ Contoh \"" + currentImageLabel + "\" dimuat!");
+}
+
+// ── UPLOAD ──
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.querySelectorAll(".sample-chip").forEach(c => c.classList.remove("active"));
+  currentSampleKey = null;
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImageSrc = e.target.result;
+    currentImageLabel = file.name;
+    hasImage = true;
+    document.getElementById("previewImg").src = currentImageSrc;
+    document.getElementById("previewCaption").textContent = "File: " + file.name;
+    document.getElementById("uploadPreview").style.display = "block";
+    document.getElementById("uploadDefault").style.display = "none";
+    showToast("✅ Foto berhasil dipilih!");
+  };
+  reader.readAsDataURL(file);
+}
+function clearUpload(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  document.getElementById("fileInput").value = "";
+  document.getElementById("uploadPreview").style.display = "none";
+  document.getElementById("uploadDefault").style.display = "block";
+  document.querySelectorAll(".sample-chip").forEach(c => c.classList.remove("active"));
+  currentSampleKey = null;
+  currentImageSrc = "";
+  currentImageLabel = "";
+  hasImage = false;
+}
+const uz = document.getElementById("uploadZone");
+uz.addEventListener("dragover", e => { e.preventDefault(); uz.classList.add("dragover"); });
+uz.addEventListener("dragleave", () => uz.classList.remove("dragover"));
+uz.addEventListener("drop", e => {
+  e.preventDefault(); uz.classList.remove("dragover");
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) {
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    document.getElementById("fileInput").files = dt.files;
+    handleFile(document.getElementById("fileInput"));
+  }
+});
+
+// ── CAMERA ──
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    const v = document.getElementById("camVideo");
+    v.srcObject = stream;
+    v.style.display = "block";
+    document.getElementById("camPlaceholder").style.display = "none";
+    document.getElementById("scanLine").classList.add("active");
+    document.getElementById("camSnapBtn").disabled = false;
+    document.getElementById("camStartBtn").style.display = "none";
+    document.getElementById("camStopBtn").style.display = "inline-flex";
+    document.getElementById("camStatusTxt").textContent = "Kamera Aktif";
+    showToast("📷 Kamera aktif!");
+  } catch (err) {
+    showToast("❌ Tidak dapat akses kamera: " + err.message, true);
+  }
+}
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  const v = document.getElementById("camVideo");
+  v.srcObject = null; v.style.display = "none";
+  document.getElementById("camPlaceholder").style.display = "flex";
+  document.getElementById("scanLine").classList.remove("active");
+  document.getElementById("camSnapBtn").disabled = true;
+  document.getElementById("camStartBtn").style.display = "inline-flex";
+  document.getElementById("camStopBtn").style.display = "none";
+  document.getElementById("camStatusTxt").textContent = "Nonaktif";
+}
+function takeSnap() {
+  const v = document.getElementById("camVideo");
+  const c = document.getElementById("snapCanvas");
+  c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
+  c.getContext("2d").drawImage(v, 0, 0);
+  const url = c.toDataURL("image/jpeg", 0.92);
+  currentSampleKey = null;
+  currentImageSrc = url;
+  currentImageLabel = "Foto Kamera (" + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + ")";
+  hasImage = true;
+  document.getElementById("snapImg").src = url;
+  document.getElementById("snapPreview").style.display = "block";
+  document.getElementById("camClearBtn").style.display = "inline-flex";
+  showToast("📸 Foto diambil!");
+}
+function clearSnap() {
+  document.getElementById("snapPreview").style.display = "none";
+  if(document.getElementById("camClearBtn")) document.getElementById("camClearBtn").style.display = "none";
+  currentImageSrc = "";
+  currentImageLabel = "";
+  hasImage = false;
+}
+
+// ── SETTINGS ──
+function toggleSettings() {
+  const body = document.getElementById("settingsBody");
+  const arrow = document.getElementById("settingsArrow");
+  const open = body.style.display !== "none";
+  body.style.display = open ? "none" : "grid";
+  arrow.style.transform = open ? "" : "rotate(180deg)";
+}
+function onConfChange(val) {
+  confThreshold = parseInt(val, 10) / 100;
+  document.getElementById("confVal").textContent = confThreshold.toFixed(2);
+  document.getElementById("confPill").textContent = "Conf: " + confThreshold.toFixed(2);
+  if (document.getElementById("resultsSection").style.display !== "none") {
+    applyThresholdFilter();
+    renderAllResults();
+  }
+}
+function setPortion(btn, val) {
+  document.querySelectorAll(".portion-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentPortion = val;
+  const labelMap = { 0.5: "0.5× Kecil", 1.0: "1.0× Sedang", 1.5: "1.5× Besar" };
+  document.getElementById("portionPill").textContent = "Porsi: " + (labelMap[val] || val + "×");
+  if (document.getElementById("resultsSection").style.display !== "none") {
+    activeItems.forEach(item => { item.portion = val; });
+    renderAllResults();
+    showToast("⚖️ Estimasi porsi diubah ke " + (labelMap[val] || val + "×"));
+  }
+}
+
+// ── INFERENSI SIMULASI BERBASIS DATASET LOKAL ──
+function inferItemsFromInput() {
+  if (currentSampleKey && SAMPLES[currentSampleKey]) {
+    return SAMPLES[currentSampleKey].items.map(it => ({ ...it }));
+  }
+  const name = (currentImageLabel || "").toLowerCase();
+  const matched = [];
+  const keywordRules = [
+    ["nasi goreng", "makanan_pokok", "nasi_goreng", 0.93],
+    ["nasi", "makanan_pokok", "nasi_putih", 0.91],
+    ["mie", "makanan_pokok", "mie_goreng", 0.90],
+    ["roti", "makanan_pokok", "roti_bakar", 0.88],
+    ["ayam", "lauk", "ayam_goreng", 0.88],
+    ["ikan", "lauk", "ikan_goreng", 0.86],
+    ["telur", "lauk", "telur_goreng", 0.85],
+    ["tempe", "lauk", "tempe_goreng", 0.84],
+    ["tahu", "lauk", "tahu_goreng", 0.82],
+    ["rendang", "lauk", "rendang", 0.89],
+    ["bakso", "lauk", "bakso", 0.87],
+    ["gado", "sayur", "gado_gado", 0.90],
+    ["sayur", "sayur", "sayur", 0.76],
+    ["kangkung", "sayur", "kangkung_tumis", 0.83],
+    ["bayam", "sayur", "bayam_rebus", 0.81],
+    ["brokoli", "sayur", "brokoli_rebus", 0.82],
+    ["pisang", "buah", "pisang", 0.86],
+    ["apel", "buah", "apel", 0.84],
+    ["jeruk", "buah", "jeruk", 0.82],
+    ["mangga", "buah", "mangga", 0.85],
+    ["susu", "susu", "susu_sapi_full", 0.85],
+  ];
+  const boxes = [[14,18,42,48],[56,18,32,40],[24,62,40,26],[66,60,24,26]];
+  keywordRules.forEach(([kw, yolo, fn, conf]) => {
+    if (name.includes(kw) && matched.length < 4 && !matched.some(m => m.food_name === fn)) {
+      matched.push({ yoloLabel: yolo, food_name: fn, confidence: conf, status: "Cocok", bbox: boxes[matched.length] });
+    }
+  });
+  if (matched.length > 0) return matched;
+  return [
+    { yoloLabel: "makanan_pokok", food_name: "nasi_putih", confidence: 0.92, status: "Cocok", bbox: [14, 18, 42, 48] },
+    { yoloLabel: "lauk", food_name: "ayam_bakar", confidence: 0.85, status: "Cocok", bbox: [58, 18, 30, 40] },
+    { yoloLabel: "sayur", food_name: "kangkung_tumis", confidence: 0.74, status: "Mirip", bbox: [28, 64, 38, 24] },
+    { yoloLabel: "buah", food_name: "pisang", confidence: 0.36, status: "Cocok", bbox: [68, 62, 22, 24] },
+  ];
+}
+
+function buildItemRecord(rawItem, portionVal) {
+  const data = FOOD_MAP[rawItem.food_name] || FOOD_DATASET[0];
+  return {
+    yoloLabel: rawItem.yoloLabel,
+    food_name: data.food_name,
+    deskripsi: data.deskripsi,
+    kategori: data.kategori,
+    status: rawItem.status || "Cocok",
+    confidence: rawItem.confidence,
+    bbox: rawItem.bbox || null,
+    portion: portionVal,
+    base: data,
+  };
+}
+
+function applyThresholdFilter() {
+  const manualList = activeItems.filter(it => it.status === "Manual");
+  const filteredDetections = rawDetectedItems
+    .filter(it => it.confidence >= confThreshold)
+    .map(it => {
+      const existing = activeItems.find(a => a.status !== "Manual" && a.food_name === it.food_name);
+      return buildItemRecord(it, existing ? existing.portion : currentPortion);
+    });
+  activeItems = [...filteredDetections, ...manualList];
+}
+
+// ── ANALYZE ──
+function doAnalyze(isReRun = false) {
+  if (!hasImage) {
+    showToast("⚠️ Pilih, unggah, atau ambil foto makanan dulu!", true);
+    return;
+  }
+  const btn = document.getElementById("analyzeBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="animation:spin2 .8s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Mendeteksi & Menghitung Gizi…</span>';
+
+  setTimeout(() => {
+    rawDetectedItems = inferItemsFromInput();
+    activeItems = rawDetectedItems
+      .filter(it => it.confidence >= confThreshold)
+      .map(it => buildItemRecord(it, currentPortion));
+
+    document.getElementById("resultsSection").style.display = "block";
+    renderAllResults();
+    saveCurrentToHistory(false);
+    if (!isReRun) {
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    btn.disabled = false;
+    btn.innerHTML = "🔍 Analisis Makanan";
+    showToast("✅ Analisis selesai! " + activeItems.length + " item ditampilkan.");
+  }, 850);
+}
+
+// ── RENDER ALL RESULTS ──
+function renderResultImages() {
+  const os = document.getElementById("origSlot");
+  const ds = document.getElementById("detSlot");
+  document.getElementById("origMeta").textContent = currentImageLabel || "Foto Input";
+  const detectedCount = activeItems.filter(it => it.status !== "Manual").length;
+  document.getElementById("detCount").textContent = `${detectedCount} objek YOLO (Conf ≥ ${confThreshold.toFixed(2)})`;
+
+  os.innerHTML = `<img src="${currentImageSrc}" alt="Foto asli">`;
+  const boxesHtml = activeItems
+    .filter(it => it.bbox)
+    .map((it, idx) => {
+      const [x, y, w, h] = it.bbox;
+      const colors = ["#4CAF7D", "#2E8B57", "#F5B041", "#5DADE2"];
+      const c = colors[idx % colors.length];
+      return `<div class="dyn-box" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;border-color:${c}">
+        <div class="dyn-tag" style="background:${c}">${it.yoloLabel} ${(it.confidence * 100).toFixed(0)}%</div>
+      </div>`;
+    }).join("");
+
+  ds.innerHTML = `
+    <img src="${currentImageSrc}" alt="Hasil deteksi" style="filter:brightness(.9) contrast(1.04)">
+    <div class="bbox-overlay">${boxesHtml}</div>
+    <div class="conf-bar">YOLOv8 ✓</div>
+  `;
+}
+
+function getTotals() {
+  return activeItems.reduce((acc, item) => {
+    const p = item.portion;
+    acc.cal += item.base.calories * p;
+    acc.prot += item.base.protein_g * p;
+    acc.carb += item.base.carbs_g * p;
+    acc.fat += item.base.fat_g * p;
+    return acc;
+  }, { cal: 0, prot: 0, carb: 0, fat: 0 });
+}
+
+function renderMetrics(totals) {
+  document.getElementById("mCal").textContent = Math.round(totals.cal);
+  document.getElementById("mProt").textContent = totals.prot.toFixed(1);
+  document.getElementById("mCarb").textContent = totals.carb.toFixed(1);
+  document.getElementById("mFat").textContent = totals.fat.toFixed(1);
+
+  const setAkg = (barId, txtId, val, target, unit) => {
+    const pct = Math.min(100, Math.round((val / target) * 100));
+    document.getElementById(barId).style.width = pct + "%";
+    document.getElementById(txtId).textContent = `${pct}% dari ${target} ${unit}`;
+  };
+  setAkg("akgCalBar", "akgCalTxt", totals.cal, 2000, "kkal");
+  setAkg("akgProtBar", "akgProtTxt", totals.prot, 60, "g");
+  setAkg("akgCarbBar", "akgCarbTxt", totals.carb, 300, "g");
+  setAkg("akgFatBar", "akgFatTxt", totals.fat, 67, "g");
+}
+
+function renderTable() {
+  const tbody = document.getElementById("foodBody");
+  if (activeItems.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" class="empty-row">Tidak ada item lolos Confidence Threshold (${confThreshold.toFixed(2)}). Turunkan slider atau klik <strong>➕ Tambah Manual</strong>.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = activeItems.map((it, idx) => {
+    const p = it.portion;
+    const badgeCls = it.status === "Cocok" ? "sm" : (it.status === "Mirip" ? "ss" : "ss");
+    const badgeIcon = it.status === "Cocok" ? "●" : (it.status === "Mirip" ? "◑" : "➕");
+    const confTxt = it.confidence !== null && it.confidence !== undefined ? Math.round(it.confidence * 100) + "%" : "Manual";
+    const gram = Math.round(it.base.serving_size_g * p);
+    return `<tr>
+      <td><span class="food-cell">${it.yoloLabel}</span><span class="food-sub">${it.kategori}</span></td>
+      <td><strong>${it.food_name.replace(/_/g, " ")}</strong><span class="food-sub">${it.deskripsi}</span></td>
+      <td><span class="sb ${badgeCls}">${badgeIcon} ${it.status}</span></td>
+      <td>${confTxt}</td>
+      <td>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="adjustItemPortion(${idx}, -0.5)" title="Kurangi porsi">−</button>
+          <span class="qty-txt">${gram}g</span>
+          <button class="qty-btn" onclick="adjustItemPortion(${idx}, 0.5)" title="Tambah porsi">+</button>
+        </div>
+      </td>
+      <td><strong>${Math.round(it.base.calories * p)}</strong></td>
+      <td>${(it.base.protein_g * p).toFixed(1)}g</td>
+      <td>${(it.base.carbs_g * p).toFixed(1)}g</td>
+      <td>${(it.base.fat_g * p).toFixed(1)}g</td>
+      <td><button class="row-del-btn" onclick="removeItem(${idx})" title="Hapus item">Hapus</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderCharts(totals) {
+  const macroSum = totals.prot + totals.carb + totals.fat;
+  const circ = 2 * Math.PI * 44; // 276.46
+  document.getElementById("donutTotalCal").textContent = Math.round(totals.cal);
+  document.getElementById("macroTotalG").textContent = `${macroSum.toFixed(1)} g makronutrisi`;
+
+  const pPct = macroSum > 0 ? (totals.prot / macroSum) * 100 : 0;
+  const cPct = macroSum > 0 ? (totals.carb / macroSum) * 100 : 0;
+  const fPct = macroSum > 0 ? (totals.fat / macroSum) * 100 : 0;
+
+  document.getElementById("pctProt").textContent = pPct.toFixed(1) + "%";
+  document.getElementById("pctCarb").textContent = cPct.toFixed(1) + "%";
+  document.getElementById("pctFat").textContent = fPct.toFixed(1) + "%";
+
+  const pLen = (pPct / 100) * circ;
+  const cLen = (cPct / 100) * circ;
+  const fLen = (fPct / 100) * circ;
+
+  const segProt = document.getElementById("segProt");
+  const segCarb = document.getElementById("segCarb");
+  const segFat = document.getElementById("segFat");
+
+  segProt.setAttribute("stroke-dasharray", `${pLen} ${circ}`);
+  segProt.setAttribute("stroke-dashoffset", "0");
+
+  segCarb.setAttribute("stroke-dasharray", `${cLen} ${circ}`);
+  segCarb.setAttribute("stroke-dashoffset", `${-pLen}`);
+
+  segFat.setAttribute("stroke-dasharray", `${fLen} ${circ}`);
+  segFat.setAttribute("stroke-dashoffset", `${-(pLen + cLen)}`);
+
+  const sorted = [...activeItems]
+    .map(it => ({ name: it.food_name.replace(/_/g, " "), kkal: Math.round(it.base.calories * it.portion) }))
+    .sort((a, b) => b.kkal - a.kkal)
+    .slice(0, 4);
+  const maxCal = sorted[0]?.kkal || 1;
+  const barColors = ["#2E8B57", "#4CAF7D", "#7BC69D", "#B8D4BD"];
+
+  document.getElementById("miniBars").innerHTML = sorted.length
+    ? sorted.map((d, i) => `
+      <div class="mini-bar-row">
+        <div class="mini-bar-top"><span>${d.name}</span><span>${d.kkal} kkal</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${Math.round((d.kkal / Math.max(totals.cal, maxCal)) * 100)}%;background:${barColors[i % barColors.length]}"></div></div>
+      </div>`).join("")
+    : `<p style="font-size:.76rem;color:var(--tx)">Belum ada item untuk grafik rincian.</p>`;
+}
+
+function generateAiAdvice(totals) {
+  if (activeItems.length === 0) {
+    document.getElementById("llmSummary").textContent = "Belum ada makanan yang terpilih untuk dianalisis.";
+    document.getElementById("llmBalance").textContent = "Tambahkan item secara manual atau turunkan Confidence Threshold agar hasil deteksi muncul.";
+    document.getElementById("llmAdvice").textContent = "① Klik Tambah Manual untuk memilih makanan dari dataset. ② Atau turunkan slider Confidence Threshold di Pengaturan.";
+    return;
+  }
+  const names = activeItems.map(i => i.food_name.replace(/_/g, " ")).join(", ");
+  const cats = new Set(activeItems.map(i => i.kategori));
+  const macroSum = Math.max(0.1, totals.prot + totals.carb + totals.fat);
+  const pRatio = Math.round((totals.prot / macroSum) * 100);
+  const cRatio = Math.round((totals.carb / macroSum) * 100);
+  const fRatio = Math.round((totals.fat / macroSum) * 100);
+
+  document.getElementById("llmSummary").textContent =
+    `Hidangan ini terdiri dari ${activeItems.length} item (${names}) dengan total estimasi ${Math.round(totals.cal)} kkal.`;
+
+  let balanceTxt = `Proporsi makronutrisi: Karbohidrat ${cRatio}% (${totals.carb.toFixed(1)} g), Protein ${pRatio}% (${totals.prot.toFixed(1)} g), dan Lemak ${fRatio}% (${totals.fat.toFixed(1)} g). `;
+  if (totals.cal > 800) balanceTxt += "Total energi tergolong tinggi untuk satu kali makan.";
+  else if (totals.cal < 350) balanceTxt += "Total energi tergolong ringan, cocok sebagai sarapan atau camilan.";
+  else balanceTxt += "Total energi berada pada rentang porsi makan utama yang cukup ideal.";
+  document.getElementById("llmBalance").textContent = balanceTxt;
+
+  const tips = [];
+  if (!cats.has("sayur")) tips.push("① Tambahkan porsi sayuran hijau (seperti bayam atau kangkung) untuk mencukupi serat harian.");
+  if (!cats.has("buah")) tips.push((tips.length ? "②" : "①") + " Lengkapi dengan 1 porsi buah segar (pisang, apel, atau jeruk) sebagai sumber vitamin.");
+  if (totals.prot < 15) tips.push((tips.length === 0 ? "①" : tips.length === 1 ? "②" : "③") + " Tambah sumber protein seperti telur rebus, tempe, atau ayam bakar agar lebih mengenyangkan.");
+  if (totals.fat > 25) tips.push("• Perhatikan asupan minyak/lemak gorengan dan imbangi dengan air putih yang cukup.");
+  if (tips.length === 0) tips.push("① Komposisi 4 sehat sudah cukup lengkap. ② Jaga hidrasi air mineral dan sesuaikan porsi dengan aktivitas harian.");
+
+  document.getElementById("llmAdvice").textContent = tips.join(" ");
+}
+
+function renderAllResults() {
+  const totals = getTotals();
+  renderResultImages();
+  renderMetrics(totals);
+  renderTable();
+  renderCharts(totals);
+  generateAiAdvice(totals);
+}
+
+// ── TABLE ACTIONS ──
+function adjustItemPortion(idx, delta) {
+  if (!activeItems[idx]) return;
+  const next = Math.max(0.5, Math.min(5.0, Math.round((activeItems[idx].portion + delta) * 10) / 10));
+  activeItems[idx].portion = next;
+  renderAllResults();
+}
+function removeItem(idx) {
+  const removed = activeItems.splice(idx, 1)[0];
+  renderAllResults();
+  if (removed) showToast("🗑️ " + removed.food_name.replace(/_/g, " ") + " dihapus.");
+}
+
+// ── AI CARD ACTIONS ──
+function refreshAiAdvice() {
+  const totals = getTotals();
+  generateAiAdvice(totals);
+  showToast("✨ Analisis Gemini AI diperbarui!");
+}
+function copySummary() {
+  const totals = getTotals();
+  const list = activeItems.map(i => `- ${i.food_name.replace(/_/g, " ")} (${Math.round(i.base.serving_size_g * i.portion)}g): ${Math.round(i.base.calories * i.portion)} kkal`).join("\n");
+  const text = `FoodNutri AI — Ringkasan Gizi\nTotal: ${Math.round(totals.cal)} kkal | Protein ${totals.prot.toFixed(1)}g | Karbo ${totals.carb.toFixed(1)}g | Lemak ${totals.fat.toFixed(1)}g\n\nItem:\n${list}\n\nSaran AI:\n${document.getElementById("llmAdvice").textContent}`;
+  navigator.clipboard?.writeText(text).then(
+    () => showToast("📋 Ringkasan disalin ke clipboard!"),
+    () => showToast("📋 Ringkasan siap disalin.")
+  );
+}
+
+// ── MANUAL MODAL ──
+function populateManualSelect() {
+  const q = (document.getElementById("modalSearch").value || "").toLowerCase().trim();
+  const select = document.getElementById("modalFood");
+  const groups = {
+    buah: "🍎 Buah",
+    lauk: "🍗 Lauk",
+    makanan_pokok: "🍚 Makanan Pokok",
+    sayur: "🥦 Sayur",
+    susu: "🥛 Susu & Olahan"
+  };
+  let html = '<option value="">— Pilih makanan —</option>';
+  Object.entries(groups).forEach(([cat, label]) => {
+    const items = FOOD_DATASET.filter(f =>
+      f.kategori === cat &&
+      (!q || f.food_name.replace(/_/g, " ").includes(q) || f.deskripsi.toLowerCase().includes(q))
+    );
+    if (items.length) {
+      html += `<optgroup label="${label}">` + items.map(f =>
+        `<option value="${f.food_name}">${f.food_name.replace(/_/g, " ")} (${f.calories} kkal / ${f.serving_size_g}g)</option>`
+      ).join("") + "</optgroup>";
+    }
+  });
+  select.innerHTML = html;
+  updateModalPreview();
+}
+function updateModalPreview() {
+  const val = document.getElementById("modalFood").value;
+  const portion = parseFloat(document.getElementById("modalPortion").value) || 1;
+  const box = document.getElementById("modalPreview");
+  if (!val || !FOOD_MAP[val]) {
+    box.textContent = "Pilih makanan untuk melihat perkiraan gizinya.";
+    return;
+  }
+  const f = FOOD_MAP[val];
+  box.innerHTML = `<strong>${f.food_name.replace(/_/g, " ")}</strong> (${Math.round(f.serving_size_g * portion)}g) — ${f.deskripsi}<br>
+    🔥 <strong>${Math.round(f.calories * portion)} kkal</strong> · P: ${(f.protein_g * portion).toFixed(1)}g · K: ${(f.carbs_g * portion).toFixed(1)}g · L: ${(f.fat_g * portion).toFixed(1)}g`;
+}
+function openModal() {
+  document.getElementById("modalSearch").value = "";
+  document.getElementById("modalPortion").value = "1.0";
+  populateManualSelect();
+  document.getElementById("modalOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  document.getElementById("modalOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function addManual() {
+  const foodName = document.getElementById("modalFood").value;
+  const portion = Math.max(0.1, Math.min(5, parseFloat(document.getElementById("modalPortion").value) || 1));
+  if (!foodName || !FOOD_MAP[foodName]) {
+    showToast("⚠️ Pilih makanan dulu!", true);
+    return;
+  }
+  addFoodToActive(foodName, portion);
+  closeModal();
+}
+function addFoodToActive(foodName, portion = 1.0) {
+  const data = FOOD_MAP[foodName];
+  if (!data) return;
+  if (document.getElementById("resultsSection").style.display === "none") {
+    if (!hasImage) {
+      currentImageSrc = createSampleImageUrl("nasi_goreng");
+      currentImageLabel = "Input Manual";
+      hasImage = true;
+    }
+    document.getElementById("resultsSection").style.display = "block";
+  }
+  activeItems.push({
+    yoloLabel: data.kategori,
+    food_name: data.food_name,
+    deskripsi: data.deskripsi,
+    kategori: data.kategori,
+    status: "Manual",
+    confidence: null,
+    bbox: null,
+    portion,
+    base: data,
+  });
+  renderAllResults();
+  showToast("✅ " + data.food_name.replace(/_/g, " ") + " ditambahkan!");
+}
+
+// ── DATASET MODAL ──
+function openDatasetModal() {
+  renderDatasetList();
+  document.getElementById("datasetOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeDatasetModal() {
+  document.getElementById("datasetOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function setDsCat(cat, btn) {
+  dsCategoryFilter = cat;
+  document.querySelectorAll("#dsCatPills .cat-pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  renderDatasetList();
+}
+function renderDatasetList() {
+  const q = (document.getElementById("dsSearch").value || "").toLowerCase().trim();
+  const filtered = FOOD_DATASET.filter(f => {
+    const matchCat = dsCategoryFilter === "all" || f.kategori === dsCategoryFilter;
+    const matchQ = !q || f.food_name.replace(/_/g, " ").includes(q) || f.deskripsi.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  document.getElementById("dsList").innerHTML = filtered.length
+    ? filtered.map(f => `
+      <div class="ds-row">
+        <div>
+          <strong>${f.food_name.replace(/_/g, " ")} <span style="font-weight:500;color:var(--tx)">(${f.kategori})</span></strong>
+          <span>${f.deskripsi} · ${f.serving_size_g}g · ${f.calories} kkal (P:${f.protein_g}g K:${f.carbs_g}g L:${f.fat_g}g)</span>
+        </div>
+        <button class="ds-add" onclick="addFoodToActive('${f.food_name}', 1.0); closeDatasetModal(); scrollToSection('resultsSection')">+ Tambah</button>
+      </div>`).join("")
+    : '<div style="padding:1.5rem;text-align:center;color:var(--tx);font-size:.82rem">Tidak ada makanan yang cocok dengan pencarian.</div>';
+}
+
+// ── INFO MODAL (FOOTER) ──
+function openInfoModal(topic) {
+  const infoMap = {
+    yolo: ["🎯 YOLOv8 (Ultralytics)", "Model deteksi objek real-time yang dilatih untuk mengenali 5 kategori utama makanan Indonesia: <strong>buah</strong>, <strong>lauk</strong>, <strong>makanan_pokok</strong>, <strong>sayur</strong>, dan <strong>susu</strong>. Hasil bounding box dapat disaring menggunakan slider Confidence Threshold."],
+    gemini: ["🤖 Gemini AI Nutrition Advisor", "Setelah makanan dicocokkan ke dataset lokal, data kalori dan makronutrisi dirangkum menjadi evaluasi keseimbangan gizi serta saran penyesuaian menu yang praktis."],
+    streamlit: ["⚡ Integrasi Backend Streamlit", "Proyek ini juga memiliki antarmuka Python Streamlit di <code>app.py</code> yang terhubung langsung ke model <code>models/best.pt</code>, <code>nutrition_matcher.py</code>, dan <code>llm_advisor.py</code>."],
+    panduan: ["📖 Panduan Cepat Penggunaan", "1. Unggah foto makanan, pakai kamera HP, atau klik salah satu tombol <strong>Coba Contoh</strong>.<br>2. Buka <strong>Pengaturan Deteksi & Porsi</strong> bila ingin menyesuaikan Confidence Threshold atau ukuran porsi.<br>3. Klik <strong>Analisis Makanan</strong>, lalu tambah/edit item di tabel bila diperlukan."]
+  };
+  const [title, body] = infoMap[topic] || ["ℹ️ Info", ""];
+  document.getElementById("infoModalTitle").innerHTML = title;
+  document.getElementById("infoModalBody").innerHTML = body;
+  document.getElementById("infoOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeInfoModal() {
+  document.getElementById("infoOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+// ── RIWAYAT (LOCALSTORAGE) ──
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+  catch { return []; }
+}
+function saveHistoryList(list) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 6))); } catch {}
+}
+function saveCurrentToHistory(showNotice) {
+  if (!activeItems.length) return;
+  const totals = getTotals();
+  const entry = {
+    id: Date.now(),
+    title: currentImageLabel || "Analisis Makanan",
+    time: new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
+    totals: { cal: Math.round(totals.cal), prot: +totals.prot.toFixed(1), carb: +totals.carb.toFixed(1), fat: +totals.fat.toFixed(1) },
+    items: activeItems.map(it => ({
+      yoloLabel: it.yoloLabel, food_name: it.food_name, status: it.status,
+      confidence: it.confidence, bbox: it.bbox, portion: it.portion
+    })),
+    sampleKey: currentSampleKey
+  };
+  const list = loadHistory().filter(x => x.title !== entry.title || Math.abs(x.id - entry.id) > 3000);
+  list.unshift(entry);
+  saveHistoryList(list);
+  renderHistory();
+  if (showNotice) showToast("💾 Disimpan ke Riwayat Analisis!");
+}
+function renderHistory() {
+  const list = loadHistory();
+  const box = document.getElementById("historyContainer");
+  document.getElementById("clearHistoryBtn").style.display = list.length ? "inline-flex" : "none";
+  if (!list.length) {
+    box.innerHTML = `<p style="font-size:.82rem;color:var(--tx)">Belum ada riwayat analisis tersimpan. Lakukan analisis makanan untuk menyimpannya di sini.</p>`;
+    return;
+  }
+  box.innerHTML = `<div class="history-grid">` + list.map((h, idx) => `
+    <div class="history-item">
+      <div class="history-top">
+        <span class="history-title">${h.title}</span>
+        <span class="history-time">${h.time}</span>
+      </div>
+      <div class="history-macros">🔥 ${h.totals.cal} kkal · P ${h.totals.prot}g · K ${h.totals.carb}g · L ${h.totals.fat}g</div>
+      <div style="font-size:.72rem;color:var(--tx)">${h.items.map(i => i.food_name.replace(/_/g, " ")).join(", ")}</div>
+      <div class="history-btns">
+        <button class="h-btn" onclick="restoreHistory(${idx})">📂 Muat Ulang</button>
+        <button class="h-btn del" onclick="deleteHistory(${idx})" title="Hapus">✕</button>
+      </div>
+    </div>`).join("") + `</div>`;
+}
+function restoreHistory(idx) {
+  const list = loadHistory();
+  const h = list[idx];
+  if (!h) return;
+  currentSampleKey = h.sampleKey || null;
+  currentImageLabel = h.title;
+  currentImageSrc = h.sampleKey && SAMPLES[h.sampleKey] ? createSampleImageUrl(h.sampleKey) : createSampleImageUrl("nasi_goreng");
+  hasImage = true;
+  rawDetectedItems = h.items.filter(i => i.status !== "Manual");
+  activeItems = h.items.map(i => buildItemRecord(i, i.portion || 1.0));
+  document.getElementById("resultsSection").style.display = "block";
+  renderAllResults();
+  scrollToSection("resultsSection");
+  showToast("📂 Riwayat \"" + h.title + "\" dimuat!");
+}
+function deleteHistory(idx) {
+  const list = loadHistory();
+  list.splice(idx, 1);
+  saveHistoryList(list);
+  renderHistory();
+}
+function clearHistory() {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+  showToast("🗑️ Riwayat dibersihkan.");
+}
+
+// ── RESET ──
+function resetAll() {
+  document.getElementById("resultsSection").style.display = "none";
+  clearUpload();
+  clearSnap();
+  rawDetectedItems = [];
+  activeItems = [];
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("🔄 Reset selesai! Siap untuk foto baru.");
+}
+
+// ── TOAST ──
+let toastTimer = null;
+function showToast(msg, isErr = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.borderLeftColor = isErr ? "#e74c3c" : "var(--gb)";
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+
+// ── INTERSECTION OBSERVER — scroll reveal ──
+(function(){
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if(el.isIntersecting){ el.target.classList.add('visible'); }
+    });
+  }, {threshold: 0.12});
+  document.querySelectorAll('.workspace-card, .history-card, .about-banner, .hiw-step, .metric-card, .result-img-card, .chart-card, .llm-card, .table-card, .trust-item, footer').forEach(el => {
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+})();
+
+// ── ANIMATED NUMBER COUNTER ──
+function animateCounter(el, target, suffix='', duration=800){
+  const start = performance.now();
+  const from = 0;
+  const isFloat = target % 1 !== 0;
+  function step(now){
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = from + (target - from) * ease;
+    el.textContent = isFloat ? val.toFixed(1) : Math.round(val);
+    if(p < 1) requestAnimationFrame(step);
+    else el.textContent = suffix ? target + suffix : (isFloat ? target.toFixed(1) : target);
+  }
+  requestAnimationFrame(step);
+}
+
+// Override renderMetrics to add counter animation
+const _origRenderMetrics = renderMetrics;
+renderMetrics = function(totals){
+  _origRenderMetrics(totals);
+  // Re-animate after render
+  setTimeout(() => {
+    animateCounter(document.getElementById('mCal'),  Math.round(totals.cal), '', 700);
+    animateCounter(document.getElementById('mProt'), totals.prot, '', 600);
+    animateCounter(document.getElementById('mCarb'), totals.carb, '', 650);
+    animateCounter(document.getElementById('mFat'),  totals.fat, '', 580);
+  }, 50);
+};
+
+// ── PARTICLE SYSTEM on hero click ──
+function spawnParticles(e){
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const colors = ['#4CAF7D','#6CD49E','#2E8B57','#FFD700','#FF6B6B'];
+  for(let i = 0; i < 12; i++){
+    const p = document.createElement('div');
+    const angle = (Math.PI * 2 / 12) * i;
+    const dist = 40 + Math.random() * 50;
+    p.style.cssText = `position:absolute;width:6px;height:6px;border-radius:50%;background:${colors[i%colors.length]};
+      left:${x}px;top:${y}px;pointer-events:none;z-index:10;transition:all .6s ease;opacity:1;`;
+    e.currentTarget.appendChild(p);
+    setTimeout(() => {
+      p.style.transform = `translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) scale(0)`;
+      p.style.opacity = '0';
+    }, 20);
+    setTimeout(() => p.remove(), 650);
+  }
+}
+const heroIllo = document.querySelector('.hero-illustration');
+if(heroIllo) heroIllo.addEventListener('click', spawnParticles);
+
+// ── RIPPLE on analyze button ──
+(function(){
+  const btn = document.getElementById('analyzeBtn');
+  if(!btn) return;
+  btn.addEventListener('click', function(e){
+    if(this.disabled) return;
+    const r = document.createElement('span');
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;
+      background:rgba(255,255,255,.25);transform:scale(0);animation:ripple .5s ease;
+      left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;pointer-events:none;`;
+    this.style.position='relative';this.style.overflow='hidden';
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 500);
+  });
+})();
+document.head.insertAdjacentHTML('beforeend','<style>@keyframes ripple{to{transform:scale(2.5);opacity:0}}</style>');
+
+// ── TYPEWRITER on hero h1 (runs once on load) ──
+(function(){
+  const h1 = document.querySelector('.hero h1');
+  if(!h1) return;
+  // Already has content, just add cursor blink to em
+  const em = h1.querySelector('em');
+  if(em){ em.style.borderRight = '3px solid #4CAF7D'; em.style.paddingRight = '2px';
+    setTimeout(() => em.style.borderRight = 'none', 2000); }
+})();
+
+// ── SMOOTH SCROLL PROGRESS BAR ──
+(function(){
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#2E8B57,#4CAF7D,#6CD49E);z-index:9999;transition:width .1s linear;width:0;pointer-events:none';
+  document.body.prepend(bar);
+  window.addEventListener('scroll', () => {
+    const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    bar.style.width = Math.min(pct, 100) + '%';
+  });
+})();
+
+// ── STAGGER children on results appear ──
+const _origDoAnalyze = doAnalyze;
+doAnalyze = function(isReRun){
+  _origDoAnalyze(isReRun);
+  setTimeout(() => {
+    document.querySelectorAll('#resultsSection .metric-card').forEach((el,i) => {
+      el.style.animation = `scaleIn .4s ease ${i*0.08}s both`;
+    });
+  }, 1000);
+};
+
+// ── KEYBOARD & INIT ──
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeModal();
+    closeDatasetModal();
+    closeInfoModal();
+    toggleMobileNav(false);
+  }
+});
+renderHistory();
+</script>
+</body>
+</html>

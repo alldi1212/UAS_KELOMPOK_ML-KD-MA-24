@@ -1,0 +1,9 @@
+streamlit>=1.36
+ultralytics>=8.3.0
+torch
+torchvision
+pandas>=2.0
+plotly>=5.20
+Pillow>=10.0
+google-genai>=1.0
+PyYAML>=6.0
